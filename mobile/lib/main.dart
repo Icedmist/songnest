@@ -12,6 +12,7 @@ import 'core/theme/songnest_theme.dart';
 import 'features/library/music_data_controller.dart';
 import 'features/player/audio_engine.dart';
 import 'features/player/player_controller.dart';
+import 'features/widgets/home_widget_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,10 +82,12 @@ class _SongnestAppState extends ConsumerState<SongnestApp>
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
+    final amoledMode = ref.watch(amoledModeProvider);
     final palette = ref.watch(themePaletteProvider);
     final dynamicAccent = ref.watch(dynamicArtworkAccentProvider);
     final playfulMotion = ref.watch(playfulMotionProvider);
     final artPalette = ref.watch(activeArtworkPaletteProvider);
+    ref.watch(homeWidgetSyncProvider);
 
     ref.listen<String?>(
       playerProvider.select((s) => s.currentTrack?.coverUrl),
@@ -114,6 +117,7 @@ class _SongnestAppState extends ConsumerState<SongnestApp>
         dynamicPrimary: dynPrimary,
         dynamicAccent: dynSecondary,
         playfulMotion: playfulMotion,
+        amoled: amoledMode,
       ),
       themeMode: themeMode,
       home: const AppShell(),

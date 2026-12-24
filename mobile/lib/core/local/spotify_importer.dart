@@ -8,7 +8,7 @@ const _browserUa =
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 /// Maximum tracks fetched per public Spotify playlist URL via Pathfinder v2.
-const int kMaxSpotifyImportTracks = 2000;
+const int kMaxSpotifyImportTracks = 5000;
 
 /// Verified Pathfinder v2 persisted-query hash for `fetchPlaylistContents`.
 /// Automatically refreshed from Spotify's live `web-player.*.js` bundle if
@@ -138,9 +138,19 @@ ParsedSpotifyEmbed parseSpotifyEmbedHtml(String html) {
     throw Exception('Playlist entity missing from Spotify embed');
   }
 
+  var accessToken = '';
   final settings = state?['settings'] as Map<String, dynamic>?;
   final session = settings?['session'] as Map<String, dynamic>?;
-  final accessToken = (session?['accessToken'] ?? '').toString().trim();
+  if (session != null && session['accessToken'] is String) {
+    accessToken = (session['accessToken'] as String).trim();
+  }
+  if (accessToken.isEmpty) {
+    final tokenMatch =
+        RegExp(r'"accessToken"\s*:\s*"([^"]+)"').firstMatch(html);
+    if (tokenMatch != null) {
+      accessToken = tokenMatch.group(1)?.trim() ?? '';
+    }
+  }
 
   final rawName = (entity['name'] ?? entity['title'] ?? 'Imported Playlist')
       .toString()
@@ -459,7 +469,7 @@ class SpotifyImporter {
       int? totalInPlaylist;
 
       // Expand past Spotify embed's 100-track cap using Pathfinder v2 pagination
-      // with the embed page's anonymous bearer token (up to 2,000 tracks).
+      // with the embed page's anonymous bearer token (up to 5,000 tracks).
       if (parsed.truncated && parsed.accessToken.isNotEmpty) {
         final expanded = await _fetchRemainingPathfinderTracks(
           client: client,
@@ -499,7 +509,9 @@ class SpotifyImporter {
     final out = <SpotifyTrackInfo>[...initialTracks];
     final seen = <String>{
       for (final t in initialTracks)
-        t.uri.isNotEmpty ? t.uri : '${t.title.toLowerCase()}|${t.artist.toLowerCase()}',
+        t.uri.isNotEmpty
+            ? t.uri
+            : '${t.title.toLowerCase()}|${t.artist.toLowerCase()}',
     };
 
     var offset = initialTracks.length;
@@ -535,7 +547,8 @@ class SpotifyImporter {
           return (tracks: out, totalCount: totalCount, truncated: true);
         }
         hashRefreshed = true;
-        final freshHash = await _discoverPlaylistContentsHash(client, playlistId);
+        final freshHash =
+            await _discoverPlaylistContentsHash(client, playlistId);
         if (freshHash == null) {
           return (tracks: out, totalCount: totalCount, truncated: true);
         }
@@ -563,8 +576,7 @@ class SpotifyImporter {
       if (res.tracks.length < pageLimit) break;
     }
 
-    final stillTruncated =
-        totalCount != null && totalCount > out.length;
+    final stillTruncated = totalCount != null && totalCount > out.length;
     return (
       tracks: out,
       totalCount: totalCount,
@@ -572,8 +584,12 @@ class SpotifyImporter {
     );
   }
 
-  Future<({List<SpotifyTrackInfo> tracks, int totalCount, bool persistedQueryNotFound})?>
-      _queryPathfinderPage({
+  Future<
+      ({
+        List<SpotifyTrackInfo> tracks,
+        int totalCount,
+        bool persistedQueryNotFound,
+      })?> _queryPathfinderPage({
     required http.Client client,
     required String playlistId,
     required String accessToken,
@@ -617,7 +633,11 @@ class SpotifyImporter {
           errors.any((e) =>
               e is Map &&
               e['message'].toString().contains('PersistedQueryNotFound'))) {
-        return (tracks: const <SpotifyTrackInfo>[], totalCount: 0, persistedQueryNotFound: true);
+        return (
+          tracks: const <SpotifyTrackInfo>[],
+          totalCount: 0,
+          persistedQueryNotFound: true,
+        );
       }
       final parsed = parsePathfinderPlaylistPage(body);
       return (
@@ -694,8 +714,9 @@ class SpotifyImporter {
     const batchSize = 6;
     onProgress?.call(0, tracks.length, '');
     for (var start = 0; start < tracks.length; start += batchSize) {
-      final end =
-          (start + batchSize > tracks.length) ? tracks.length : start + batchSize;
+      final end = (start + batchSize > tracks.length)
+          ? tracks.length
+          : start + batchSize;
       await Future.wait([
         for (var i = start; i < end; i++)
           _matchSingle(tracks[i]).then((item) {
