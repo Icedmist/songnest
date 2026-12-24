@@ -10,6 +10,8 @@ import '../../core/storage/prefs_store.dart';
 import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/playful_motion.dart';
 import '../player/player_controller.dart';
+import '../widgets/home_widget_controller.dart';
+import '../widgets/widget_models.dart';
 
 /// Songnest community invite (mirrors `web/src/components/settings-panel.tsx`).
 const String kWhatsappCommunityUrl =
@@ -23,11 +25,13 @@ class SettingsSheet extends ConsumerStatefulWidget {
     required this.onClose,
     required this.onOpenDiagnostics,
     required this.onOpenUpdates,
+    this.onOpenWidgets,
   });
 
   final VoidCallback onClose;
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onOpenUpdates;
+  final VoidCallback? onOpenWidgets;
 
   @override
   ConsumerState<SettingsSheet> createState() => _SettingsSheetState();
@@ -112,10 +116,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final themeMode = ref.watch(themeModeProvider);
+    final amoledMode = ref.watch(amoledModeProvider);
     final palette = ref.watch(themePaletteProvider);
     final dynamicAccent = ref.watch(dynamicArtworkAccentProvider);
     final playfulMotion = ref.watch(playfulMotionProvider);
     final autoplayRadio = ref.watch(autoplayRadioProvider);
+    final widgetConfig = ref.watch(homeWidgetConfigProvider);
     final backendMode = ref.watch(backendModeProvider);
     final topPad = MediaQuery.paddingOf(context).top;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
@@ -191,17 +197,34 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                         label: 'Light',
                         icon: LucideIcons.sun,
                         selected: themeMode == ThemeMode.light,
-                        onTap: () => ref
-                            .read(themeModeProvider.notifier)
-                            .setThemeMode(ThemeMode.light),
+                        onTap: () {
+                          ref.read(amoledModeProvider.notifier).setEnabled(false);
+                          ref
+                              .read(themeModeProvider.notifier)
+                              .setThemeMode(ThemeMode.light);
+                        },
                       ),
                       _ThemeOption(
                         label: 'Dark',
                         icon: LucideIcons.moon,
-                        selected: themeMode == ThemeMode.dark,
-                        onTap: () => ref
-                            .read(themeModeProvider.notifier)
-                            .setThemeMode(ThemeMode.dark),
+                        selected: themeMode == ThemeMode.dark && !amoledMode,
+                        onTap: () {
+                          ref.read(amoledModeProvider.notifier).setEnabled(false);
+                          ref
+                              .read(themeModeProvider.notifier)
+                              .setThemeMode(ThemeMode.dark);
+                        },
+                      ),
+                      _ThemeOption(
+                        label: 'AMOLED',
+                        icon: LucideIcons.eclipse,
+                        selected: themeMode == ThemeMode.dark && amoledMode,
+                        onTap: () {
+                          ref.read(amoledModeProvider.notifier).setEnabled(true);
+                          ref
+                              .read(themeModeProvider.notifier)
+                              .setThemeMode(ThemeMode.dark);
+                        },
                       ),
                       _ThemeOption(
                         label: 'System',
@@ -336,6 +359,179 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                       .setEnabled(v),
                 ),
                 const SizedBox(height: 16),
+                if (widget.onOpenWidgets != null) ...[
+                  BouncyTap(
+                    haptic: true,
+                    onTap: () {
+                      widget.onOpenWidgets!();
+                      widget.onClose();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            c.primary.withValues(alpha: 0.16),
+                            c.accent.withValues(alpha: 0.10),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: c.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: c.primary.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              LucideIcons.layoutGrid,
+                              size: 19,
+                              color: c.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Home Screen Widgets',
+                                      style: TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: c.foreground,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: c.primary,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        '4 styles',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: c.primaryForeground,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Bento Deck, wavy progress, pixel fonts & pinning',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: c.mutedForeground,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            LucideIcons.chevronRight,
+                            size: 18,
+                            color: c.mutedForeground,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: c.subtleFill,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              LucideIcons.type,
+                              size: 13,
+                              color: c.mutedForeground,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'WIDGET FONT',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1.8,
+                                color: c.mutedForeground,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final f in HomeWidgetFontStyle.values)
+                              GestureDetector(
+                                onTap: () => ref
+                                    .read(homeWidgetConfigProvider.notifier)
+                                    .setFontStyle(f),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 160),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: widgetConfig.fontStyle == f
+                                        ? c.primary
+                                        : c.card.withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: widgetConfig.fontStyle == f
+                                          ? c.primary
+                                          : c.border.withValues(alpha: 0.4),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    f.label,
+                                    style: TextStyle(
+                                      fontFamily: f.fontFamily,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: widgetConfig.fontStyle == f
+                                          ? c.primaryForeground
+                                          : c.mutedForeground,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 _SettingsTile(
                   icon: LucideIcons.slidersHorizontal,
                   label: 'System Equalizer & Bass Boost',

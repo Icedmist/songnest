@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/music_models.dart';
 import '../theme/songnest_theme.dart';
+import '../../features/widgets/widget_models.dart';
 
 /// Build-time default music server URL (overridable via `--dart-define` or Settings).
 const String kDefaultMusicServerUrl = String.fromEnvironment(
@@ -59,6 +60,7 @@ class PrefsStore {
   final SharedPreferences _prefs;
 
   static const _themeKey = 'songnest-theme';
+  static const _amoledModeKey = 'songnest-amoled-mode';
   static const _paletteKey = 'songnest-palette';
   static const _dynamicArtworkKey = 'songnest-dynamic-artwork';
   static const _playfulMotionKey = 'songnest-playful-motion';
@@ -71,6 +73,7 @@ class PrefsStore {
   static const _volumeKey = 'songnest-volume';
   static const _mutedKey = 'songnest-muted-v2';
   static const _updateCacheKey = 'songnest-update-check-v1';
+  static const _homeWidgetConfigKey = 'songnest-home-widget-config-v1';
 
   // --- Theme ---
 
@@ -91,6 +94,11 @@ class PrefsStore {
     };
     await _prefs.setString(_themeKey, value);
   }
+
+  bool getAmoledMode() => _prefs.getBool(_amoledModeKey) ?? false;
+
+  Future<void> setAmoledMode(bool enabled) =>
+      _prefs.setBool(_amoledModeKey, enabled);
 
   SongnestPalette getPalette() =>
       SongnestPalette.fromStorage(_prefs.getString(_paletteKey));
@@ -220,6 +228,25 @@ class PrefsStore {
 
   Future<void> setUpdateCacheJson(String raw) =>
       _prefs.setString(_updateCacheKey, raw);
+
+  // --- Home Screen Widget Customization ---
+
+  HomeWidgetConfig getHomeWidgetConfig() {
+    final raw = _prefs.getString(_homeWidgetConfigKey);
+    if (raw == null || raw.isEmpty) return HomeWidgetConfig.defaults;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return HomeWidgetConfig.fromJson(decoded);
+      }
+    } catch (_) {
+      // Corrupt config; fall back to defaults.
+    }
+    return HomeWidgetConfig.defaults;
+  }
+
+  Future<void> setHomeWidgetConfig(HomeWidgetConfig config) =>
+      _prefs.setString(_homeWidgetConfigKey, jsonEncode(config.toJson()));
 
   static String _stripTrailingSlashes(String url) =>
       url.replaceAll(RegExp(r'/+$'), '');
