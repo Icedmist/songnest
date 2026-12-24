@@ -3,6 +3,30 @@
 Songnest is a cross-platform music library and player built in Rust.
 Releases are cut from tags like `v0.2.0`.
 
+## v0.7.0 — 2026-12-25
+
+Major cross-platform release bringing customizable Android home screen widgets with Widget Studio, a True Black AMOLED theme, reliable real-time lyrics matching & sync, >100-track Spotify playlist imports (up to 5,000 tracks), bolder mobile UI styling, revamped navigation, and desktop release build fixes.
+
+### Features
+
+- **Android Widgets & Widget Studio (`mobile/`):** Add 4 customizable Android home screen widgets (**Compact Pill**, **Bento Deck**, **Vinyl Disc**, and **Glass Studio**) with an art-tinted deck card, faded Up Next queue covers, **Wavy** / **Nothing Dots** / **Classic Pill** progress bars, pixel and mono fonts (`DotGothic16`, `Silkscreen`), 5 widget themes including AMOLED, and 1-tap pinning from Widget Studio. by @Adams-404
+- **True Black AMOLED Theme (`mobile/`):** Add a **True Black AMOLED** (`#000000`) theme mode under **Settings → THEMES**. by @Adams-404
+- **Revamped Mobile Navigation & Import Sheet (`mobile/`, `web/`):** Add a `+` action sheet and live download progress dropdown to mobile navigation, consolidate the desktop/web Library page, and present Spotify playlist import as a popup sheet on both desktop and mobile. by @Smasduq
+
+### Improvements
+
+- **Spotify Playlist Import Past 100 Tracks (`mobile/`):** Expand on-device Spotify URL imports beyond the 100-track embed limit up to 5,000 tracks via Spotify Pathfinder v2 `fetchPlaylistContents` pagination with self-healing persisted-query `sha256Hash` discovery and regex bearer-token fallback. by @Icedmist in #31, @Adams-404
+- **Bolder Mobile UI (`mobile/`):** Thicken typography weights, card and panel borders (`1.5–2.0px`), top ambient gradients, navigation pills, genre chips, equalizer bars, mini player, and seek bars across all themes. by @Icedmist in #31
+- **Playlist Download Progress (`mobile/`):** Add a live **Downloading playlist · X / Y tracks** progress card inside `PlaylistDetailScreen` and preserve track metadata in the download header across state updates. by @Adams-404, @Smasduq
+
+### Fixes
+
+- **Lyrics Matching & 60fps Real-Time Sync (`mobile/`):** Fix missed LRCLIB matches on multi-artist and duration-drifted tracks with primary-artist normalization, multi-stage fallback search, and synced-LRC priority; fix dropped lyric highlights by removing the `>1200ms` gap wipe, adding off-screen lazy list jumping and centering, falling back to live player duration, and adding one-tap **Re-match**. by @Icedmist in #31
+- **Desktop & Backend Release Builds (`crates/`, `web/`, `.github/workflows/`):** Repair playlist backend routes, resolve TypeScript errors blocking desktop builds, bundle `bin/*` sidecar resources for Windows NSIS installers, and pass `--target` / `CARGO_BUILD_TARGET` properly for macOS Intel (`x86_64-apple-darwin`). by @Smasduq, @Adams-404
+
+**Full Changelog**: https://github.com/Icedmist/songnest/compare/v0.6.1...v0.7.0
+
+
 ## v0.4.4 — 2026-12-24
 
 Major Android update with Bento Deck home screen widgets, wavy progress bars, Nothing-style pixel fonts, true black AMOLED theme, unlimited Spotify playlist import, and live playlist download progress.
