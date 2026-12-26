@@ -29,21 +29,13 @@ class PlaylistMosaic extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(borderRadius),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              c.primary,
-              Color.lerp(c.primary, c.card, 0.55)!,
-              c.accent.withValues(alpha: 0.90),
-            ],
-          ),
+          color: c.muted,
         ),
         alignment: Alignment.center,
         child: Icon(
-          LucideIcons.listMusic,
+          LucideIcons.music,
           size: size * 0.38,
-          color: c.primaryForeground,
+          color: c.mutedForeground,
         ),
       );
     }

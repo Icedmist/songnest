@@ -69,20 +69,17 @@ class LikedScreen extends ConsumerWidget {
           if (index == 1) {
             return Container(
               margin: const EdgeInsets.only(bottom: 14),
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(
+                borderRadius: BorderRadius.circular(8),
+                gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color.alphaBlend(c.primary.withValues(alpha: 0.42), c.card),
-                    c.card,
+                    Color(0xFF450AF5),
+                    Color(0xFF2B1C5A),
+                    Color(0xFF121212),
                   ],
-                ),
-                border: Border.all(
-                  color: c.primary.withValues(alpha: 0.45),
-                  width: 1.2,
                 ),
               ),
               child: Row(

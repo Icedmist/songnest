@@ -173,12 +173,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         decoration: BoxDecoration(
                           color: _filter == item.$1 ? c.primary : c.muted,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: _filter == item.$1
-                                ? c.primary
-                                : c.border.withValues(alpha: 0.7),
-                            width: 1.2,
-                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -186,8 +180,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: _filter == item.$1
-                                ? FontWeight.w800
-                                : FontWeight.w600,
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: _filter == item.$1
                                 ? c.primaryForeground
                                 : c.foreground,
@@ -207,10 +201,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     decoration: BoxDecoration(
                       color: c.muted,
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: c.accent.withValues(alpha: 0.55),
-                        width: 1.2,
-                      ),
                     ),
                     alignment: Alignment.center,
                     child: Row(
@@ -226,7 +216,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           'Liked (${data.likedRows.length})',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w500,
                             color: c.foreground,
                           ),
                         ),
@@ -330,20 +320,24 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 subtitle: 'Playlist · ${data.likedRows.length} songs',
                 pinned: true,
                 leading: Container(
-                  width: 58,
-                  height: 58,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    gradient: LinearGradient(
+                    borderRadius: BorderRadius.circular(4),
+                    gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [c.primary, c.accent],
+                      colors: [
+                        Color(0xFF450AF5),
+                        Color(0xFF8E8EE5),
+                        Color(0xFFC4EFD9),
+                      ],
                     ),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.favorite_rounded,
-                    size: 24,
-                    color: c.primaryForeground,
+                    size: 26,
+                    color: Colors.white,
                   ),
                 ),
                 onTap: () => navCtrl.go(AppPage.liked),
@@ -355,8 +349,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       'Playlist · ${pl.trackCount} ${pl.trackCount == 1 ? 'song' : 'songs'}',
                   leading: PlaylistMosaic(
                     covers: pl.covers,
-                    size: 58,
-                    borderRadius: 6,
+                    size: 64,
+                    borderRadius: 4,
                   ),
                   onTap: () => navCtrl.openLocalPlaylist(pl.id),
                 ),
@@ -365,17 +359,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 title: 'Import from Spotify',
                 subtitle: 'Paste a public link or CSV (up to 5,000 tracks)',
                 leading: Container(
-                  width: 58,
-                  height: 58,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
                     color: c.muted,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: c.accent.withValues(alpha: 0.6),
-                      width: 1.2,
-                    ),
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Icon(LucideIcons.link2, size: 22, color: c.accent),
+                  child: Icon(LucideIcons.link2, size: 22, color: c.primary),
                 ),
                 onTap: () async {
                   final id = await showSpotifyImportSheet(context, ref);
@@ -492,70 +482,59 @@ class _LibraryListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 7),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: c.border.withValues(alpha: 0.5),
-          width: 1.0,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
-          child: Row(
-            children: [
-              leading,
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: c.foreground,
-                      ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+        child: Row(
+          children: [
+            leading,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.foreground,
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        if (pinned)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 5),
-                            child: Icon(
-                              LucideIcons.pin,
-                              size: 12.5,
-                              color: c.accent,
-                            ),
-                          ),
-                        Expanded(
-                          child: Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                              color: c.mutedForeground,
-                            ),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      if (pinned)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 5),
+                          child: Icon(
+                            LucideIcons.pin,
+                            size: 13,
+                            color: c.primary,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      Expanded(
+                        child: Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w400,
+                            color: c.mutedForeground,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

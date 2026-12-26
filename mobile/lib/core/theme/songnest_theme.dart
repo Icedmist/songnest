@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 enum SongnestPalette {
   noir(
     storageKey: 'noir',
-    label: 'Noir',
-    swatchPrimary: Color(0xFFE11D48),
-    swatchAccent: Color(0xFFD4AF37),
+    label: 'Spotify Dark',
+    swatchPrimary: Color(0xFF1ED760),
+    swatchAccent: Color(0xFF121212),
   ),
   sunsetCoral(
     storageKey: 'sunset_coral',
@@ -103,35 +103,35 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
   final bool playfulMotion;
 
   static const SongnestColors noirDark = SongnestColors(
-    background: Color(0xFF09090B),
-    card: Color(0xFF1B1B21),
+    background: Color(0xFF121212),
+    card: Color(0xFF181818),
     foreground: Color(0xFFFFFFFF),
-    muted: Color(0xFF282830),
-    mutedForeground: Color(0xFFB3B3BE),
-    border: Color(0xFF3A3A46),
-    primary: Color(0xFFE11D48),
-    primaryForeground: Color(0xFFFFFFFF),
-    accent: Color(0xFFD4AF37),
-    destructive: Color(0xFFFF453A),
+    muted: Color(0xFF2A2A2A),
+    mutedForeground: Color(0xFFB3B3B3),
+    border: Color(0xFF333333),
+    primary: Color(0xFF1ED760),
+    primaryForeground: Color(0xFF000000),
+    accent: Color(0xFF1DB954),
+    destructive: Color(0xFFE91429),
     destructiveForeground: Color(0xFFFFFFFF),
-    glassTint: Color(0xE809090B),
-    subtleFill: Color(0x1EFFFFFF),
+    glassTint: Color(0xEB121212),
+    subtleFill: Color(0x18FFFFFF),
   );
 
   static const SongnestColors noirLight = SongnestColors(
-    background: Color(0xFFF5F4F2),
+    background: Color(0xFFF6F6F6),
     card: Color(0xFFFFFFFF),
-    foreground: Color(0xFF0D0D12),
-    muted: Color(0xFFE6E4E1),
-    mutedForeground: Color(0xFF5A5A66),
-    border: Color(0xFFC8C5BF),
-    primary: Color(0xFFBE123C),
+    foreground: Color(0xFF121212),
+    muted: Color(0xFFE8E8E8),
+    mutedForeground: Color(0xFF5E5E5E),
+    border: Color(0xFFD6D6D6),
+    primary: Color(0xFF169C46),
     primaryForeground: Color(0xFFFFFFFF),
-    accent: Color(0xFFB5891C),
-    destructive: Color(0xFFD93829),
+    accent: Color(0xFF1DB954),
+    destructive: Color(0xFFE91429),
     destructiveForeground: Color(0xFFFFFFFF),
-    glassTint: Color(0xE8F5F4F2),
-    subtleFill: Color(0x140D0D12),
+    glassTint: Color(0xEBF6F6F6),
+    subtleFill: Color(0x12121212),
   );
 
   static const SongnestColors light = SongnestColors(
@@ -332,8 +332,8 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
 
     if (dynamicPrimary != null) {
       if (palette == SongnestPalette.noir) {
-        // 3-Color Noir keeps Crimson (#E11D48) + Champagne Gold (#D4AF37)
-        // solid and unmistakable while extracting a rich deep artwork wash.
+        // Authentic Spotify Dark keeps #1ED760 Green primary intact while
+        // extracting rich cover-art background tint for Now Playing & Mini Player.
         base = base.copyWith(
           artworkTint: _noirArtworkWash(dynamicPrimary, isDark: isDark),
         );

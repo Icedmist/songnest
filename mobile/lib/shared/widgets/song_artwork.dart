@@ -4,8 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../core/theme/songnest_theme.dart';
-
 /// Displays track cover artwork from either a local `file://` path (offline
 /// downloads) or a remote `http(s)://` URL with graceful fallback.
 class SongArtwork extends StatelessWidget {
@@ -28,30 +26,18 @@ class SongArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final placeholder = Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(c.primary.withValues(alpha: 0.22), c.muted),
-            c.card,
-          ],
-        ),
-        border: Border.all(
-          color: c.border.withValues(alpha: 0.55),
-          width: 1.0,
-        ),
+        color: const Color(0xFF282828),
       ),
       alignment: Alignment.center,
       child: Icon(
         LucideIcons.music,
         size: iconSize ?? ((width ?? 48) * 0.38),
-        color: c.accent.withValues(alpha: 0.85),
+        color: const Color(0xFF7F7F7F),
       ),
     );
 

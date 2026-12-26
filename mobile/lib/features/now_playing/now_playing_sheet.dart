@@ -243,16 +243,15 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    (c.artworkTint ?? c.primary)
-                                        .withValues(alpha: 0.56),
+                                    (c.artworkTint ?? const Color(0xFF3E3A4D)),
                                     Color.lerp(
-                                      c.primary,
+                                      c.artworkTint ?? const Color(0xFF3E3A4D),
                                       c.background,
-                                      0.78,
+                                      0.62,
                                     )!,
                                     c.background,
                                   ],
-                                  stops: const [0.0, 0.48, 0.92],
+                                  stops: const [0.0, 0.55, 0.96],
                                 ),
                               ),
                             ),
@@ -401,18 +400,13 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                           child: Container(
                                             decoration: BoxDecoration(
                                               borderRadius:
-                                                  BorderRadius.circular(14),
-                                              border: Border.all(
-                                                color: c.accent
-                                                    .withValues(alpha: 0.35),
-                                                width: 1.4,
-                                              ),
+                                                  BorderRadius.circular(8),
                                               boxShadow: [
                                                 BoxShadow(
                                                   color: Colors.black
-                                                      .withValues(alpha: 0.65),
-                                                  blurRadius: 34,
-                                                  offset: const Offset(0, 14),
+                                                      .withValues(alpha: 0.52),
+                                                  blurRadius: 28,
+                                                  offset: const Offset(0, 12),
                                                 ),
                                               ],
                                             ),
@@ -420,7 +414,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               aspectRatio: 1,
                                               child: SongArtwork(
                                                 url: track.coverUrl,
-                                                borderRadius: 12.5,
+                                                borderRadius: 8,
                                                 iconSize: 60,
                                               ),
                                             ),
@@ -637,25 +631,14 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         color: c.foreground,
                                       ),
                                     ),
-                                    Container(
-                                      width: 66,
-                                      height: 66,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: c.primary
-                                                .withValues(alpha: 0.45),
-                                            blurRadius: 20,
-                                            offset: const Offset(0, 6),
-                                          ),
-                                        ],
-                                      ),
+                                    SizedBox(
+                                      width: 64,
+                                      height: 64,
                                       child: FilledButton(
                                         onPressed: playerCtrl.toggle,
                                         style: FilledButton.styleFrom(
-                                          backgroundColor: c.primary,
-                                          foregroundColor: c.primaryForeground,
+                                          backgroundColor: c.foreground,
+                                          foregroundColor: c.background,
                                           shape: const CircleBorder(),
                                           padding: EdgeInsets.zero,
                                         ),
@@ -796,22 +779,14 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       16,
                                     ),
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Color.alphaBlend(
-                                            c.primary.withValues(alpha: 0.28),
-                                            c.card,
-                                          ),
-                                          c.card,
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: c.primary.withValues(alpha: 0.45),
-                                        width: 1.3,
-                                      ),
+                                      color: c.artworkTint != null
+                                          ? Color.lerp(
+                                              c.artworkTint!,
+                                              const Color(0xFF1F2D3D),
+                                              0.32,
+                                            )!
+                                          : const Color(0xFF2D4663),
+                                      borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
@@ -821,24 +796,21 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text(
+                                            const Text(
                                               'Lyrics',
                                               style: TextStyle(
-                                                fontSize: 17,
-                                                fontWeight: FontWeight.w900,
-                                                color: c.foreground,
+                                                fontSize: 16.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             TextButton.icon(
                                               onPressed:
                                                   navCtrl.openFullScreenLyrics,
                                               style: TextButton.styleFrom(
-                                                backgroundColor: c.muted,
-                                                foregroundColor: c.accent,
-                                                side: BorderSide(
-                                                  color: c.accent
-                                                      .withValues(alpha: 0.55),
-                                                ),
+                                                backgroundColor: Colors.black
+                                                    .withValues(alpha: 0.34),
+                                                foregroundColor: Colors.white,
                                                 shape: const StadiumBorder(),
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -858,7 +830,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                                 'Expand',
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  fontWeight: FontWeight.w800,
+                                                  fontWeight: FontWeight.w700,
                                                 ),
                                               ),
                                             ),

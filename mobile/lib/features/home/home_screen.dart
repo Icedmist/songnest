@@ -141,20 +141,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         leading: Container(
           width: 56,
           height: 56,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                c.primary,
-                c.accent,
+                Color(0xFF450AF5),
+                Color(0xFF8E8EE5),
+                Color(0xFFC4EFD9),
               ],
             ),
           ),
-          child: Icon(
+          child: const Icon(
             Icons.favorite_rounded,
             size: 22,
-            color: c.primaryForeground,
+            color: Colors.white,
           ),
         ),
         onTap: () => navCtrl.go(AppPage.liked),
@@ -164,20 +165,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         leading: Container(
           width: 56,
           height: 56,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                c.accent,
-                Color.lerp(c.accent, c.background, 0.58)!,
+                Color(0xFF14833B),
+                Color(0xFF1ED760),
               ],
             ),
           ),
           child: const Icon(
             LucideIcons.arrowDownCircle,
             size: 22,
-            color: Color(0xFF09090B),
+            color: Colors.white,
           ),
         ),
         onTap: () => navCtrl.go(AppPage.library),
@@ -219,32 +220,74 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ]);
       },
       child: ListView(
-        padding: EdgeInsets.fromLTRB(14, widget.topInset, 14, widget.bottomInset),
+        padding: EdgeInsets.fromLTRB(
+          14,
+          widget.topInset + 12,
+          14,
+          widget.bottomInset,
+        ),
         children: [
           const DownloaderHealthBanner(),
 
-          // Spotify top filter pills (All / Music / Playlists / Offline)
-          SizedBox(
-            height: 36,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final item in const [
-                  (_HomeFilter.all, 'All'),
-                  (_HomeFilter.music, 'Music'),
-                  (_HomeFilter.playlists, 'Playlists'),
-                  (_HomeFilter.offline, 'Offline'),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _NoirFilterPill(
-                      label: item.$2,
-                      selected: _filter == item.$1,
-                      onTap: () => setState(() => _filter = item.$1),
+          // Authentic Spotify inline top bar: [Avatar] [All] [Music] [Playlists] [Offline] [Settings]
+          Row(
+            children: [
+              GestureDetector(
+                onTap: navCtrl.openSettings,
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: c.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'S',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: c.primaryForeground,
                     ),
                   ),
-              ],
-            ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 34,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final item in const [
+                        (_HomeFilter.all, 'All'),
+                        (_HomeFilter.music, 'Music'),
+                        (_HomeFilter.playlists, 'Playlists'),
+                        (_HomeFilter.offline, 'Offline'),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: _NoirFilterPill(
+                            label: item.$2,
+                            selected: _filter == item.$1,
+                            onTap: () => setState(() => _filter = item.$1),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: navCtrl.openSettings,
+                tooltip: 'Settings',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  LucideIcons.settings,
+                  size: 19,
+                  color: c.mutedForeground,
+                ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 14),
@@ -387,21 +430,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     final id = await showSpotifyImportSheet(context, ref);
                     if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
                   },
-                  icon: Icon(LucideIcons.link2, size: 14, color: c.accent),
+                  icon: Icon(LucideIcons.link2, size: 14, color: c.primary),
                   label: Text(
                     'Import',
                     style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: c.foreground,
                     ),
                   ),
                   style: TextButton.styleFrom(
                     backgroundColor: c.muted,
-                    side: BorderSide(
-                      color: c.accent.withValues(alpha: 0.65),
-                      width: 1.2,
-                    ),
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 13,
@@ -771,23 +810,17 @@ class _NoirFilterPill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
           color: selected ? c.primary : c.muted,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? c.primary
-                : c.border.withValues(alpha: 0.72),
-            width: 1.2,
-          ),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? c.primaryForeground : c.foreground,
           ),
         ),
@@ -814,20 +847,13 @@ class _SpotifyQuickTile extends StatelessWidget {
       haptic: true,
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(4),
         child: Container(
-          decoration: BoxDecoration(
-            color: c.muted,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: c.border.withValues(alpha: 0.65),
-              width: 1.0,
-            ),
-          ),
+          color: c.muted,
           child: Row(
             children: [
               leading,
-              const SizedBox(width: 10),
+              const SizedBox(width: 9),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -836,9 +862,9 @@ class _SpotifyQuickTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 13,
                       height: 1.15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: c.foreground,
                     ),
                   ),

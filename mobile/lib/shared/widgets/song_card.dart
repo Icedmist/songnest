@@ -381,24 +381,15 @@ class _SongCardState extends State<SongCard>
             child: Container(
               decoration: BoxDecoration(
                 color: widget.active
-                    ? Color.alphaBlend(
-                        c.primary.withValues(alpha: 0.16),
-                        c.card,
-                      )
-                    : c.card,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: widget.active
-                      ? c.primary.withValues(alpha: 0.72)
-                      : c.border.withValues(alpha: 0.45),
-                  width: widget.active ? 1.4 : 1.0,
-                ),
+                    ? c.muted.withValues(alpha: 0.45)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Material(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(6),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(6),
                   splashColor: c.subtleFill,
                   highlightColor: c.subtleFill,
                   onTap: () {
@@ -406,25 +397,25 @@ class _SongCardState extends State<SongCard>
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
+                      horizontal: 4,
+                      vertical: 7,
                     ),
                     child: Row(
                       children: [
-                        // Crisp Spotify-proportion square cover + EqChip / Resolving
+                        // Authentic Spotify 48x48 4px-radius cover
                         SizedBox(
-                          width: 52,
-                          height: 52,
+                          width: 48,
+                          height: 48,
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
                                 SongArtwork(
                                   url: widget.song.coverUrl,
-                                  width: 52,
-                                  height: 52,
-                                  borderRadius: 6,
+                                  width: 48,
+                                  height: 48,
+                                  borderRadius: 4,
                                 ),
                                 if (widget.resolving)
                                   ColoredBox(
@@ -477,16 +468,16 @@ class _SongCardState extends State<SongCard>
                                     Padding(
                                       padding: const EdgeInsets.only(right: 5),
                                       child: Container(
-                                        width: 15,
-                                        height: 15,
+                                        width: 14,
+                                        height: 14,
                                         decoration: BoxDecoration(
-                                          color: c.accent,
+                                          color: c.primary,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           LucideIcons.arrowDown,
-                                          size: 10,
-                                          color: Color(0xFF09090B),
+                                          size: 9.5,
+                                          color: c.primaryForeground,
                                         ),
                                       ),
                                     ),

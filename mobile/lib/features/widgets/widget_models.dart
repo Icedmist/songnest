@@ -57,8 +57,8 @@ enum HomeWidgetStyle {
 enum HomeWidgetTheme {
   noir(
     id: 'noir',
-    label: 'Noir',
-    subtitle: 'Obsidian surface with crimson & champagne gold accents',
+    label: 'Spotify Dark',
+    subtitle: 'Classic #121212 dark charcoal with vibrant green controls',
   ),
   dynamicArt(
     id: 'dynamic_art',

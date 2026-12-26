@@ -25,7 +25,6 @@ import '../features/search/search_screen.dart';
 import '../features/settings/settings_sheet.dart';
 import '../features/updates/updates_screen.dart';
 import '../features/widgets/widget_studio_screen.dart';
-import '../shared/widgets/glass_container.dart';
 import '../shared/widgets/playful_motion.dart';
 import 'navigation_controller.dart';
 import 'providers.dart';
@@ -141,14 +140,13 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     final activeTrack = player.currentTrack;
     const headerHeight = 56.0;
-    final bottomStackHeight = activeTrack != null ? 132.0 : 66.0;
-    final isFullBleedDetail = nav.currentPage == AppPage.playlistDetail ||
+    final bottomStackHeight = activeTrack != null ? 124.0 : 62.0;
+    final hideFixedHeader = nav.currentPage == AppPage.home ||
+        nav.currentPage == AppPage.playlistDetail ||
         nav.currentPage == AppPage.albumDetail ||
         nav.currentPage == AppPage.artistDetail;
-    final topInset = isFullBleedDetail ? topPad : (topPad + headerHeight + 8);
-    final bottomInset = bottomPad + bottomStackHeight + 16;
-
-    final washColor = c.artworkTint ?? c.primary;
+    final topInset = hideFixedHeader ? topPad : (topPad + headerHeight + 4);
+    final bottomInset = bottomPad + bottomStackHeight + 14;
 
     return PopScope(
       canPop: false,
@@ -163,29 +161,6 @@ class _AppShellState extends ConsumerState<AppShell> {
         backgroundColor: c.background,
         body: Stack(
           children: [
-            // Rich 3-Color Noir ambient top wash (Crimson + Champagne Gold into Obsidian)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 270,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        washColor.withValues(alpha: 0.30),
-                        c.accent.withValues(alpha: 0.10),
-                        c.background.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.42, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-            ),
 
             // Main scrollable body with edge-swipe-back
             Positioned.fill(
@@ -231,24 +206,18 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
 
-            // Fixed solid Noir MobileHeader (hidden on full-bleed Sliver detail pages)
-            if (!isFullBleedDetail)
+            // Flat authentic Spotify MobileHeader (hidden on Home & full-bleed detail pages)
+            if (!hideFixedHeader)
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: GlassContainer(
-                  opacity: 0.90,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: c.border.withValues(alpha: 0.55),
-                      width: 1.0,
-                    ),
-                  ),
+                child: Container(
+                  color: c.background,
                   padding: EdgeInsets.only(
                     top: topPad,
-                    left: 12,
-                    right: 12,
+                    left: 14,
+                    right: 10,
                   ),
                   child: SizedBox(
                     height: headerHeight,
@@ -256,7 +225,28 @@ class _AppShellState extends ConsumerState<AppShell> {
                         ? _buildSearchBar(context)
                         : Row(
                             children: [
-                              if (nav.currentPage != AppPage.home)
+                              if (nav.currentPage == AppPage.library)
+                                GestureDetector(
+                                  onTap: navCtrl.openSettings,
+                                  child: Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: c.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      'S',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w900,
+                                        color: c.primaryForeground,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
                                 IconButton(
                                   onPressed: () => nav.canGoBack
                                       ? navCtrl.back()
@@ -265,28 +255,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   icon: Icon(
                                     LucideIcons.chevronLeft,
                                     color: c.foreground,
-                                  ),
-                                )
-                              else
-                                GestureDetector(
-                                  onTap: navCtrl.openSettings,
-                                  child: Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [c.primary, c.accent],
-                                      ),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Icon(
-                                      LucideIcons.music2,
-                                      size: 16,
-                                      color: c.primaryForeground,
-                                    ),
                                   ),
                                 ),
                               const SizedBox(width: 10),
@@ -297,23 +265,13 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 22,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.6,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
                                     color: c.foreground,
                                   ),
                                 ),
                               ),
-                              if (nav.currentPage == AppPage.library)
-                                IconButton(
-                                  onPressed: () => _openCreateSheet(context),
-                                  tooltip: 'Create or import',
-                                  icon: Icon(
-                                    LucideIcons.plus,
-                                    size: 22,
-                                    color: c.accent,
-                                  ),
-                                ),
-                              if (nav.currentPage == AppPage.home)
+                              if (nav.currentPage == AppPage.library) ...[
                                 IconButton(
                                   onPressed: () {
                                     navCtrl.go(AppPage.search);
@@ -322,10 +280,20 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   tooltip: 'Search',
                                   icon: Icon(
                                     LucideIcons.search,
-                                    size: 20,
+                                    size: 21,
                                     color: c.foreground,
                                   ),
                                 ),
+                                IconButton(
+                                  onPressed: () => _openCreateSheet(context),
+                                  tooltip: 'Create or import',
+                                  icon: Icon(
+                                    LucideIcons.plus,
+                                    size: 24,
+                                    color: c.foreground,
+                                  ),
+                                ),
+                              ],
                               IconButton(
                                 onPressed: navCtrl.openSettings,
                                 tooltip: 'Settings',
@@ -341,26 +309,26 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
               ),
 
-            // Spotify-style gradient bottom dock: floating MiniPlayer + clean 4-tab Nav
+            // Spotify authentic black-fade bottom dock: floating MiniPlayer + clean 4-tab Nav
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      c.background.withValues(alpha: 0.0),
-                      c.background.withValues(alpha: 0.92),
-                      c.background,
+                      Color(0x00000000),
+                      Color(0xE0000000),
+                      Color(0xFF000000),
                     ],
-                    stops: const [0.0, 0.36, 1.0],
+                    stops: [0.0, 0.38, 1.0],
                   ),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.only(top: 10, bottom: bottomPad),
+                  padding: EdgeInsets.only(top: 8, bottom: bottomPad),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -515,29 +483,22 @@ class _AppShellState extends ConsumerState<AppShell> {
     final query = ref.watch(searchControllerProvider.select((s) => s.query));
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barBg = isDark ? const Color(0xFFFFFFFF) : c.foreground;
-    final barFg = isDark ? const Color(0xFF0D0D12) : c.background;
+    final barFg = isDark ? const Color(0xFF121212) : c.background;
 
     return Center(
       child: Container(
         height: 44,
-        padding: const EdgeInsets.only(left: 14, right: 6),
+        padding: const EdgeInsets.only(left: 12, right: 6),
         decoration: BoxDecoration(
           color: barBg,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           children: [
             Icon(
               LucideIcons.search,
-              size: 19,
-              color: c.primary,
+              size: 20,
+              color: barFg,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -547,15 +508,15 @@ class _AppShellState extends ConsumerState<AppShell> {
                 textInputAction: TextInputAction.search,
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: barFg,
                 ),
-                cursorColor: c.primary,
+                cursorColor: barFg,
                 decoration: InputDecoration(
                   hintText: 'What do you want to listen to?',
                   hintStyle: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: barFg.withValues(alpha: 0.62),
+                    color: barFg.withValues(alpha: 0.70),
                   ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -581,7 +542,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   LucideIcons.x,
-                  size: 17,
+                  size: 18,
                   color: barFg,
                 ),
               ),
@@ -817,18 +778,8 @@ class _NavTabItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 color: active ? c.foreground : c.mutedForeground,
-              ),
-            ),
-            const SizedBox(height: 3),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: active ? 16 : 0,
-              height: 2.5,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [c.primary, c.accent]),
-                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ],

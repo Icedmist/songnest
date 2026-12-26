@@ -96,7 +96,7 @@ class _SongnestSeekBarState extends State<SongnestSeekBar> {
                   height: dragging ? widget.barHeight + 2 : widget.barHeight,
                   width: width,
                   decoration: BoxDecoration(
-                    color: c.foreground.withValues(alpha: 0.18),
+                    color: c.foreground.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: FractionallySizedBox(
@@ -104,32 +104,29 @@ class _SongnestSeekBarState extends State<SongnestSeekBar> {
                     widthFactor: ratio,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [c.primary, c.accent],
-                        ),
+                        color: c.foreground,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
                   ),
                 ),
-                if (dragging || widget.barHeight >= 4)
+                if (dragging || widget.barHeight >= 3.5)
                   Positioned(
-                    left: (ratio * width - (dragging ? 8 : 6)).clamp(
+                    left: (ratio * width - (dragging ? 7.5 : 5.5)).clamp(
                       0.0,
-                      (width - (dragging ? 16 : 12)).clamp(0.0, width),
+                      (width - (dragging ? 15 : 11)).clamp(0.0, width),
                     ),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 120),
-                      width: dragging ? 16 : 12,
-                      height: dragging ? 16 : 12,
+                      width: dragging ? 15 : 11,
+                      height: dragging ? 15 : 11,
                       decoration: BoxDecoration(
                         color: c.foreground,
                         shape: BoxShape.circle,
-                        border: Border.all(color: c.primary, width: 2.0),
                         boxShadow: [
                           BoxShadow(
-                            color: c.primary.withValues(alpha: 0.45),
-                            blurRadius: 6,
+                            color: Colors.black.withValues(alpha: 0.35),
+                            blurRadius: 4,
                           ),
                         ],
                       ),
@@ -159,27 +156,23 @@ class MobileSeekBar extends ConsumerWidget {
 
     final ratio = (time.positionSeconds / dur).clamp(0.0, 1.0);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(999),
         child: SizedBox(
-          height: 3.0,
+          height: 2.0,
           width: double.infinity,
           child: Stack(
             children: [
               Positioned.fill(
                 child: ColoredBox(
-                  color: c.foreground.withValues(alpha: 0.16),
+                  color: c.foreground.withValues(alpha: 0.24),
                 ),
               ),
               FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: ratio,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [c.primary, c.accent]),
-                  ),
-                ),
+                child: ColoredBox(color: c.foreground),
               ),
             ],
           ),

@@ -10,10 +10,10 @@ import '../../shared/widgets/song_artwork.dart';
 import '../library/music_data_controller.dart';
 import '../player/player_controller.dart';
 
-/// Spotify-style floating Noir mini-player docked above the bottom nav bar.
-/// Tints subtly with the active track's desaturated Noir artwork wash, shows a
-/// flush 2.5px bottom progress line, quick Like + Play/Pause controls, and
-/// supports horizontal swipe left/right to skip next/prev.
+/// Authentic Spotify floating mini-player docked above the bottom nav bar.
+/// Solid artwork-tinted card (6px radius, borderless), 40x40 square cover,
+/// green Like/Check + bare crisp white Play/Pause, swipe left/right to skip,
+/// and razor-thin 2px white progress bar along the bottom edge.
 class MiniPlayer extends ConsumerStatefulWidget {
   const MiniPlayer({super.key, required this.onOpen});
 
@@ -38,10 +38,12 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
     final liked = data.isLiked(track);
     final c = context.colors;
 
-    final cardTint = Color.alphaBlend(
-      (c.artworkTint ?? c.primary).withValues(alpha: 0.28),
-      c.muted,
-    );
+    final cardTint = c.artworkTint != null
+        ? Color.alphaBlend(
+            c.artworkTint!.withValues(alpha: 0.52),
+            const Color(0xFF282828),
+          )
+        : const Color(0xFF282828);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
@@ -68,23 +70,9 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
         child: Transform.translate(
           offset: Offset(_dragX, 0),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(6),
             child: Container(
-              decoration: BoxDecoration(
-                color: cardTint,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(
-                  color: c.border.withValues(alpha: 0.85),
-                  width: 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.60),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
+              color: cardTint,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -94,9 +82,9 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                       children: [
                         SongArtwork(
                           url: track.coverUrl,
-                          width: 42,
-                          height: 42,
-                          borderRadius: 6,
+                          width: 40,
+                          height: 40,
+                          borderRadius: 4,
                           iconSize: 18,
                         ),
                         const SizedBox(width: 10),
@@ -107,11 +95,11 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                             children: [
                               MarqueeText(
                                 text: track.title,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
-                                  color: c.foreground,
+                                  letterSpacing: -0.1,
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 1),
@@ -127,17 +115,14 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    Expanded(
+                                    const Expanded(
                                       child: Text(
-                                        player.resolving
-                                            ? 'Finding the song…'
-                                            : 'Getting the song ready…',
+                                        'Loading…',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: c.mutedForeground,
+                                          color: Color(0xFFB3B3B3),
                                         ),
                                       ),
                                     ),
@@ -146,10 +131,10 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                               else
                                 MarqueeText(
                                   text: track.artist,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: c.mutedForeground,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFFB3B3B3),
                                   ),
                                 ),
                             ],
@@ -164,10 +149,10 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           visualDensity: VisualDensity.compact,
                           icon: Icon(
                             liked
-                                ? Icons.favorite_rounded
-                                : LucideIcons.heart,
-                            size: 20,
-                            color: liked ? c.primary : c.mutedForeground,
+                                ? Icons.check_circle_rounded
+                                : LucideIcons.circlePlus,
+                            size: 22,
+                            color: liked ? c.primary : Colors.white,
                           ),
                         ),
                         IconButton(
@@ -177,20 +162,12 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           },
                           tooltip: player.playing ? 'Pause' : 'Play',
                           visualDensity: VisualDensity.compact,
-                          icon: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: c.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              player.playing
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 21,
-                              color: c.primaryForeground,
-                            ),
+                          icon: Icon(
+                            player.playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 28,
+                            color: Colors.white,
                           ),
                         ),
                       ],

@@ -16,19 +16,18 @@ void main() {
     expect(primaries.length, SongnestPalette.values.length);
   });
 
-  test('Noir is the default palette with 3-color Obsidian/Crimson/Champagne separation', () {
+  test('Spotify Dark is the default palette with authentic #121212 / #2A2A2A / #1ED760 tokens', () {
     expect(SongnestPalette.fromStorage(null), SongnestPalette.noir);
-    final noir = SongnestColors.forPalette(
+    final spotify = SongnestColors.forPalette(
       SongnestPalette.noir,
       Brightness.dark,
-      dynamicPrimary: const Color(0xFFFF3B30),
+      dynamicPrimary: const Color(0xFF2E5266),
     );
-    expect(noir.background, equals(const Color(0xFF09090B)));
-    expect(noir.card, equals(const Color(0xFF1B1B21)));
-    expect(noir.muted, equals(const Color(0xFF282830)));
-    expect(noir.primary, equals(const Color(0xFFE11D48)));
-    expect(noir.accent, equals(const Color(0xFFD4AF37)));
-    expect(noir.artworkTint, isNotNull);
+    expect(spotify.background, equals(const Color(0xFF121212)));
+    expect(spotify.card, equals(const Color(0xFF181818)));
+    expect(spotify.muted, equals(const Color(0xFF2A2A2A)));
+    expect(spotify.primary, equals(const Color(0xFF1ED760)));
+    expect(spotify.artworkTint, isNotNull);
 
     final cfg = HomeWidgetConfig.fromJson(
       const HomeWidgetConfig(theme: HomeWidgetTheme.noir).toJson(),
