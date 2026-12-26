@@ -9,6 +9,7 @@ import '../../core/models/music_models.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/glass_container.dart';
 import '../../shared/widgets/playful_motion.dart';
 import '../../shared/widgets/playlist_mosaic.dart';
 import '../../shared/widgets/skeleton_card.dart';
@@ -176,19 +177,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: c.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.graphic_eq_rounded,
-                        size: 19,
-                        color: c.primaryForeground,
-                      ),
-                    ),
+                    const SongnestLogoMark(size: 32),
                     const SizedBox(width: 8),
                     Text(
                       'Songnest',

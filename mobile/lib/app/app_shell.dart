@@ -25,6 +25,7 @@ import '../features/search/search_screen.dart';
 import '../features/settings/settings_sheet.dart';
 import '../features/updates/updates_screen.dart';
 import '../features/widgets/widget_studio_screen.dart';
+import '../shared/widgets/glass_container.dart';
 import 'navigation_controller.dart';
 import 'providers.dart';
 import 'toast_host.dart';
@@ -227,23 +228,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                               if (nav.currentPage == AppPage.library)
                                 GestureDetector(
                                   onTap: navCtrl.openSettings,
-                                  child: Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      color: c.primary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      'S',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w900,
-                                        color: c.primaryForeground,
-                                      ),
-                                    ),
-                                  ),
+                                  child: const SongnestLogoMark(size: 32),
                                 )
                               else
                                 IconButton(
@@ -328,10 +313,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(999),
                         child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: c.card.withValues(alpha: 0.42),
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(0xFF0A0A0D).withValues(alpha: 0.72)
+                                  : const Color(0xFFF2F2F5).withValues(alpha: 0.84),
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
                                 color: c.foreground.withValues(alpha: 0.14),
@@ -339,9 +326,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.32),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 6),
+                                  color: Colors.black.withValues(alpha: 0.42),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
                                 ),
                               ],
                             ),
@@ -719,31 +706,35 @@ class _MobileNav extends StatelessWidget {
       (
         page: AppPage.home,
         label: 'Home',
-        icon: Icons.home_rounded,
-        activeIcon: Icons.home_rounded,
+        icon: Icons.home_filled,
+        activeIcon: Icons.home_filled,
+        thicken: false,
       ),
       (
         page: AppPage.liked,
         label: 'Liked',
-        icon: Icons.favorite_rounded,
-        activeIcon: Icons.favorite_rounded,
+        icon: Icons.favorite,
+        activeIcon: Icons.favorite,
+        thicken: false,
       ),
       (
         page: AppPage.search,
         label: 'Search',
         icon: Icons.search_rounded,
         activeIcon: Icons.search_rounded,
+        thicken: true,
       ),
       (
         page: AppPage.library,
         label: 'Library',
-        icon: Icons.library_music_rounded,
-        activeIcon: Icons.library_music_rounded,
+        icon: Icons.library_music,
+        activeIcon: Icons.library_music,
+        thicken: false,
       ),
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
           for (final item in items)
@@ -752,6 +743,7 @@ class _MobileNav extends StatelessWidget {
                 icon: current == item.page ? item.activeIcon : item.icon,
                 label: item.label,
                 active: current == item.page,
+                thickenStroke: item.thicken,
                 onTap: () => onNavigate(item.page),
               ),
             ),
@@ -767,18 +759,37 @@ class _NavTabItem extends StatelessWidget {
     required this.label,
     required this.active,
     required this.onTap,
+    this.thickenStroke = false,
   });
 
   final IconData icon;
   final String label;
   final bool active;
   final VoidCallback onTap;
+  final bool thickenStroke;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final activeFg = c.primary;
-    final inactiveFg = c.foreground.withValues(alpha: 0.72);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeFg = c.primaryForeground;
+    final inactiveFg = isDark ? const Color(0xFFE8E8EC) : const Color(0xFF0A0A0D);
+    final iconColor = active ? activeFg : inactiveFg;
+
+    final iconShadows = <Shadow>[
+      if (thickenStroke) ...[
+        Shadow(color: iconColor, offset: const Offset(0.55, 0)),
+        Shadow(color: iconColor, offset: const Offset(-0.55, 0)),
+        Shadow(color: iconColor, offset: const Offset(0, 0.55)),
+        Shadow(color: iconColor, offset: const Offset(0, -0.55)),
+      ],
+      if (!active && isDark)
+        Shadow(
+          color: Colors.black.withValues(alpha: 0.65),
+          blurRadius: 4,
+          offset: const Offset(0, 1),
+        ),
+    ];
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -787,7 +798,7 @@ class _NavTabItem extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
         decoration: BoxDecoration(
-          color: active ? c.primary.withValues(alpha: 0.16) : Colors.transparent,
+          color: active ? c.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Column(
@@ -795,8 +806,9 @@ class _NavTabItem extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 24,
-              color: active ? activeFg : inactiveFg,
+              size: 25,
+              color: iconColor,
+              shadows: iconShadows,
             ),
             const SizedBox(height: 2),
             Text(
@@ -805,8 +817,8 @@ class _NavTabItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 10.5,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: active ? activeFg : inactiveFg,
+                fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+                color: iconColor,
               ),
             ),
           ],
