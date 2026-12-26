@@ -167,8 +167,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 tooltip: 'Search',
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  LucideIcons.search,
-                  size: 20,
+                  Icons.search_rounded,
+                  size: 25,
                   color: c.foreground,
                 ),
               ),
@@ -177,15 +177,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 28,
-                      height: 28,
+                      width: 30,
+                      height: 30,
                       decoration: BoxDecoration(
                         color: c.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        LucideIcons.audioLines,
-                        size: 16,
+                        Icons.graphic_eq_rounded,
+                        size: 19,
                         color: c.primaryForeground,
                       ),
                     ),
@@ -193,7 +193,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Text(
                       'Songnest',
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 21,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.5,
                         color: c.primary,
@@ -207,8 +207,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 tooltip: 'Settings',
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  LucideIcons.settings,
-                  size: 20,
+                  Icons.settings_rounded,
+                  size: 24,
                   color: c.foreground,
                 ),
               ),
@@ -388,10 +388,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
-                  icon: Icon(LucideIcons.plus, size: 15, color: c.primary),
+                  icon: Icon(
+                    Icons.add_circle_rounded,
+                    size: 19,
+                    color: c.primary,
+                  ),
                   label: const Text(
                     'New Playlist',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -408,10 +416,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
-                  icon: Icon(LucideIcons.link2, size: 15, color: c.primary),
+                  icon: Icon(
+                    Icons.link_rounded,
+                    size: 19,
+                    color: c.primary,
+                  ),
                   label: const Text(
                     'Import Spotify',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

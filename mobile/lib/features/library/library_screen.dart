@@ -240,7 +240,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   visualDensity: VisualDensity.compact,
                 ),
-                icon: const Icon(LucideIcons.arrowUpDown, size: 15),
+                icon: const Icon(Icons.swap_vert_rounded, size: 20),
                 label: Text(
                   _sortLabel,
                   style: const TextStyle(
@@ -255,8 +255,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 tooltip: _gridMode ? 'List view' : 'Grid view',
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  _gridMode ? LucideIcons.list : LucideIcons.layoutGrid,
-                  size: 18,
+                  _gridMode
+                      ? Icons.view_list_rounded
+                      : Icons.grid_view_rounded,
+                  size: 22,
                   color: c.mutedForeground,
                 ),
               ),
@@ -365,7 +367,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     color: c.muted,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Icon(LucideIcons.link2, size: 22, color: c.primary),
+                  child: Icon(Icons.link_rounded, size: 28, color: c.primary),
                 ),
                 onTap: () async {
                   final id = await showSpotifyImportSheet(context, ref);
@@ -512,8 +514,8 @@ class _LibraryListRow extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(right: 5),
                           child: Icon(
-                            LucideIcons.pin,
-                            size: 13,
+                            Icons.push_pin_rounded,
+                            size: 15,
                             color: c.primary,
                           ),
                         ),

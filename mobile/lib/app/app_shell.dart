@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/theme/songnest_theme.dart';
 import '../features/diagnostics/diagnostics_screen.dart';
@@ -252,7 +251,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                                       : navCtrl.go(AppPage.home),
                                   tooltip: 'Back',
                                   icon: Icon(
-                                    LucideIcons.chevronLeft,
+                                    Icons.arrow_back_rounded,
+                                    size: 24,
                                     color: c.foreground,
                                   ),
                                 ),
@@ -278,8 +278,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   },
                                   tooltip: 'Search',
                                   icon: Icon(
-                                    LucideIcons.search,
-                                    size: 21,
+                                    Icons.search_rounded,
+                                    size: 25,
                                     color: c.foreground,
                                   ),
                                 ),
@@ -287,8 +287,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   onPressed: () => _openCreateSheet(context),
                                   tooltip: 'Create or import',
                                   icon: Icon(
-                                    LucideIcons.plus,
-                                    size: 24,
+                                    Icons.add_circle_rounded,
+                                    size: 26,
                                     color: c.foreground,
                                   ),
                                 ),
@@ -297,8 +297,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                                 onPressed: navCtrl.openSettings,
                                 tooltip: 'Settings',
                                 icon: Icon(
-                                  LucideIcons.settings,
-                                  size: 20,
+                                  Icons.settings_rounded,
+                                  size: 23,
                                   color: c.mutedForeground,
                                 ),
                               ),
@@ -405,7 +405,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
                 const SizedBox(height: 14),
                 _CreateActionRow(
-                  icon: LucideIcons.listPlus,
+                  icon: Icons.playlist_add_rounded,
                   title: 'Playlist',
                   subtitle: 'Build a custom offline playlist',
                   onTap: () async {
@@ -415,7 +415,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   },
                 ),
                 _CreateActionRow(
-                  icon: LucideIcons.link2,
+                  icon: Icons.link_rounded,
                   title: 'Import from Spotify',
                   subtitle: 'Paste a public Spotify link or CSV (up to 5,000 tracks)',
                   onTap: () async {
@@ -434,7 +434,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   },
                 ),
                 _CreateActionRow(
-                  icon: LucideIcons.layoutGrid,
+                  icon: Icons.widgets_rounded,
                   title: 'Widget Studio',
                   subtitle: 'Customize Android home screen widgets',
                   onTap: () {
@@ -443,7 +443,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   },
                 ),
                 _CreateActionRow(
-                  icon: LucideIcons.settings,
+                  icon: Icons.settings_rounded,
                   title: 'Settings & Diagnostics',
                   subtitle: 'Themes, storage, equalizer & engine',
                   onTap: () {
@@ -478,8 +478,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: Row(
           children: [
             Icon(
-              LucideIcons.search,
-              size: 20,
+              Icons.search_rounded,
+              size: 24,
               color: barFg,
             ),
             const SizedBox(width: 10),
@@ -523,8 +523,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                 tooltip: 'Clear search',
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  LucideIcons.x,
-                  size: 18,
+                  Icons.close_rounded,
+                  size: 22,
                   color: barFg,
                 ),
               ),
@@ -693,13 +693,13 @@ class _MobileNav extends StatelessWidget {
       (
         page: AppPage.home,
         label: 'Home',
-        icon: Icons.home_outlined,
-        activeIcon: Icons.home_filled,
+        icon: Icons.home_rounded,
+        activeIcon: Icons.home_rounded,
       ),
       (
         page: AppPage.liked,
         label: 'Liked',
-        icon: Icons.favorite_border_rounded,
+        icon: Icons.favorite_rounded,
         activeIcon: Icons.favorite_rounded,
       ),
       (
@@ -711,8 +711,8 @@ class _MobileNav extends StatelessWidget {
       (
         page: AppPage.library,
         label: 'Library',
-        icon: LucideIcons.library,
-        activeIcon: LucideIcons.library,
+        icon: Icons.library_music_rounded,
+        activeIcon: Icons.library_music_rounded,
       ),
     ];
 
@@ -769,10 +769,10 @@ class _NavTabItem extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Icon(
             icon,
-            size: 24,
+            size: 26,
             color: active ? c.primaryForeground : Colors.white,
           ),
           const SizedBox(height: 2),

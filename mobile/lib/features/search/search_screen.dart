@@ -94,16 +94,16 @@ class SearchScreen extends ConsumerWidget {
           ),
         );
       } else if (search.query.trim().isEmpty) {
-        // Official Spotify Browse All solid flat category colors
+        // Official Spotify Browse All solid flat category colors + solid filled icons
         const browseCategories = [
-          ('Afrobeats', 'afrobeats', LucideIcons.flame, Color(0xFF006450)),
-          ('Hip-Hop', 'hip hop', LucideIcons.mic2, Color(0xFFBA5D07)),
-          ('Pop Hits', 'pop hits', LucideIcons.sparkles, Color(0xFFDC148C)),
-          ('R&B & Soul', 'r&b soul', LucideIcons.heart, Color(0xFF8D67AB)),
-          ('Electronic', 'electronic dance', LucideIcons.radio, Color(0xFF0D73EC)),
-          ('Chill & Lo-Fi', 'lofi chill', LucideIcons.moon, Color(0xFF1E3264)),
-          ('Rock & Alt', 'rock indie', LucideIcons.guitar, Color(0xFFE91429)),
-          ('Workout', 'workout energy', LucideIcons.zap, Color(0xFF503750)),
+          ('Afrobeats', 'afrobeats', Icons.local_fire_department_rounded, Color(0xFF006450)),
+          ('Hip-Hop', 'hip hop', Icons.mic_rounded, Color(0xFFBA5D07)),
+          ('Pop Hits', 'pop hits', Icons.auto_awesome_rounded, Color(0xFFDC148C)),
+          ('R&B & Soul', 'r&b soul', Icons.favorite_rounded, Color(0xFF8D67AB)),
+          ('Electronic', 'electronic dance', Icons.podcasts_rounded, Color(0xFF0D73EC)),
+          ('Chill & Lo-Fi', 'lofi chill', Icons.nights_stay_rounded, Color(0xFF1E3264)),
+          ('Rock & Alt', 'rock indie', Icons.music_note_rounded, Color(0xFFE91429)),
+          ('Workout', 'workout energy', Icons.bolt_rounded, Color(0xFF503750)),
         ];
 
         body = ListView(
@@ -147,8 +147,8 @@ class SearchScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Icon(
-                      LucideIcons.clock,
-                      size: 18,
+                      Icons.history_rounded,
+                      size: 22,
                       color: c.mutedForeground,
                     ),
                   ),
@@ -166,8 +166,8 @@ class SearchScreen extends ConsumerWidget {
                     onPressed: () => searchCtrl.removeHistory(q),
                     tooltip: 'Remove search',
                     icon: Icon(
-                      LucideIcons.x,
-                      size: 17,
+                      Icons.close_rounded,
+                      size: 20,
                       color: c.mutedForeground,
                     ),
                   ),
@@ -246,8 +246,8 @@ class SearchScreen extends ConsumerWidget {
                                 ),
                                 child: Icon(
                                   cat.$3,
-                                  size: 26,
-                                  color: Colors.white.withValues(alpha: 0.92),
+                                  size: 32,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),

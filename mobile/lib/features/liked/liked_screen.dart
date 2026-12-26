@@ -114,8 +114,8 @@ class LikedScreen extends ConsumerWidget {
                         playerCtrl.playTrackList(songs, shuffle: true),
                     tooltip: 'Shuffle liked songs',
                     icon: Icon(
-                      LucideIcons.shuffle,
-                      size: 20,
+                      Icons.shuffle_rounded,
+                      size: 25,
                       color: c.mutedForeground,
                     ),
                   ),

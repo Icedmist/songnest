@@ -284,8 +284,9 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                           ? 'Exit fullscreen'
                                           : 'Close player',
                                       icon: Icon(
-                                        LucideIcons.chevronDown,
-                                        color: c.mutedForeground,
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 32,
+                                        color: c.foreground,
                                       ),
                                     ),
                                     Expanded(
@@ -306,9 +307,9 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         tooltip:
                                             'Not the right song? Try another match',
                                         icon: Icon(
-                                          LucideIcons.refreshCw,
-                                          size: 18,
-                                          color: c.mutedForeground,
+                                          Icons.sync_rounded,
+                                          size: 22,
+                                          color: c.foreground,
                                         ),
                                       )
                                     else
@@ -469,8 +470,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         track,
                                       ),
                                       icon: Icon(
-                                        LucideIcons.listPlus,
-                                        size: full ? 20 : 22,
+                                        Icons.playlist_add_rounded,
+                                        size: full ? 24 : 27,
                                         color: c.foreground,
                                       ),
                                     ),
@@ -484,8 +485,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       icon: Icon(
                                         liked
                                             ? Icons.favorite_rounded
-                                            : LucideIcons.heart,
-                                        size: full ? 21 : 24,
+                                            : Icons.favorite_border_rounded,
+                                        size: full ? 23 : 26,
                                         color: liked ? c.primary : c.foreground,
                                       ),
                                     ),
@@ -502,11 +503,12 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         ),
                                         icon: Icon(
                                           downloaded
-                                              ? LucideIcons.circleCheck
-                                              : LucideIcons.arrowDownCircle,
-                                          size: full ? 21 : 24,
+                                              ? Icons.check_circle_rounded
+                                              : Icons
+                                                  .download_for_offline_rounded,
+                                          size: full ? 23 : 26,
                                           color: downloaded
-                                              ? c.accent
+                                              ? c.primary
                                               : c.foreground,
                                         ),
                                       ),
@@ -571,9 +573,9 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               'Repeat: ${player.repeat.name}',
                                           icon: Icon(
                                             player.repeat == RepeatMode.one
-                                                ? LucideIcons.repeat1
-                                                : LucideIcons.repeat,
-                                            size: 22,
+                                                ? Icons.repeat_one_rounded
+                                                : Icons.repeat_rounded,
+                                            size: 26,
                                             color:
                                                 player.repeat == RepeatMode.off
                                                     ? c.foreground
@@ -640,8 +642,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               ? 'Shuffle on'
                                               : 'Shuffle off',
                                           icon: Icon(
-                                            LucideIcons.shuffle,
-                                            size: 22,
+                                            Icons.shuffle_rounded,
+                                            size: 26,
                                             color: player.shuffle
                                                 ? c.primary
                                                 : c.foreground,
@@ -673,8 +675,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                             playerCtrl.openSystemEqualizer,
                                         tooltip: 'System Equalizer',
                                         icon: Icon(
-                                          LucideIcons.slidersHorizontal,
-                                          size: 19,
+                                          Icons.equalizer_rounded,
+                                          size: 23,
                                           color: c.mutedForeground,
                                         ),
                                       ),
@@ -682,8 +684,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         onPressed: () =>
                                             _showSleepTimerSheet(context),
                                         icon: Icon(
-                                          LucideIcons.moon,
-                                          size: 16,
+                                          Icons.bedtime_rounded,
+                                          size: 19,
                                           color: player.hasSleepTimer
                                               ? c.primary
                                               : c.mutedForeground,
@@ -695,7 +697,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                                   ? '${player.sleepTimerEndsAt!.difference(DateTime.now()).inMinutes.clamp(1, 99)}M'
                                                   : 'SLEEP',
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 11.5,
                                             fontWeight: FontWeight.w700,
                                             letterSpacing: 1.4,
                                             color: player.hasSleepTimer
@@ -712,8 +714,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                                 navCtrl.openFullScreenLyrics,
                                             tooltip: 'Full-screen lyrics',
                                             icon: Icon(
-                                              LucideIcons.micVocal,
-                                              size: 19,
+                                              Icons.lyrics_rounded,
+                                              size: 22,
                                               color: c.mutedForeground,
                                             ),
                                           ),
@@ -724,8 +726,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                             tooltip:
                                                 'Queue (${player.queuedCount})',
                                             icon: Icon(
-                                              LucideIcons.listMusic,
-                                              size: 20,
+                                              Icons.queue_music_rounded,
+                                              size: 24,
                                               color: _showQueue
                                                   ? c.primary
                                                   : c.mutedForeground,
@@ -791,8 +793,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                                         .shrinkWrap,
                                               ),
                                               icon: const Icon(
-                                                LucideIcons.maximize2,
-                                                size: 13,
+                                                Icons.open_in_full_rounded,
+                                                size: 15,
                                               ),
                                               label: const Text(
                                                 'Expand',

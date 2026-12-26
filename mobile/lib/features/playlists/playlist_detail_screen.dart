@@ -280,8 +280,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  LucideIcons.chevronLeft,
-                  size: 20,
+                  Icons.arrow_back_rounded,
+                  size: 22,
                   color: c.foreground,
                 ),
               ),
@@ -297,8 +297,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    LucideIcons.settings,
-                    size: 18,
+                    Icons.settings_rounded,
+                    size: 21,
                     color: c.foreground,
                   ),
                 ),
@@ -409,11 +409,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                                 : 'Download all',
                             icon: Icon(
                               allDownloaded
-                                  ? LucideIcons.circleCheck
-                                  : LucideIcons.arrowDownCircle,
-                              size: 22,
+                                  ? Icons.check_circle_rounded
+                                  : Icons.download_for_offline_rounded,
+                              size: 26,
                               color: allDownloaded
-                                  ? c.accent
+                                  ? c.primary
                                   : c.mutedForeground,
                             ),
                           ),
@@ -432,9 +432,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                                   },
                             tooltip: 'Save to Your Playlists',
                             icon: Icon(
-                              LucideIcons.bookmarkPlus,
-                              size: 21,
-                              color: c.accent,
+                              Icons.bookmark_add_rounded,
+                              size: 24,
+                              color: c.primary,
                             ),
                           ),
                         if (localPl != null) ...[
@@ -442,8 +442,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                             onPressed: () => _renameLocal(localPl),
                             tooltip: 'Rename playlist',
                             icon: Icon(
-                              LucideIcons.pencil,
-                              size: 19,
+                              Icons.edit_rounded,
+                              size: 22,
                               color: c.mutedForeground,
                             ),
                           ),
@@ -458,8 +458,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                             },
                             tooltip: 'Delete playlist',
                             icon: Icon(
-                              LucideIcons.trash2,
-                              size: 19,
+                              Icons.delete_rounded,
+                              size: 22,
                               color: c.destructive,
                             ),
                           ),
@@ -478,8 +478,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                                     widget.onPlayTracks(_tracks, shuffle: true),
                             tooltip: 'Shuffle',
                             icon: Icon(
-                              LucideIcons.shuffle,
-                              size: 22,
+                              Icons.shuffle_rounded,
+                              size: 26,
                               color: c.mutedForeground,
                             ),
                           ),

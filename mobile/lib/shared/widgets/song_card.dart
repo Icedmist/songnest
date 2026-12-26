@@ -238,7 +238,9 @@ class _SongCardState extends State<SongCard>
                 Divider(color: c.border.withValues(alpha: 0.4), height: 1),
                 const SizedBox(height: 6),
                 _MenuTile(
-                  icon: widget.liked ? Icons.favorite_rounded : LucideIcons.heart,
+                  icon: widget.liked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
                   label: widget.liked ? 'Unlike' : 'Like',
                   onTap: () {
                     Navigator.pop(sheetCtx);
@@ -247,8 +249,8 @@ class _SongCardState extends State<SongCard>
                 ),
                 _MenuTile(
                   icon: widget.downloaded
-                      ? LucideIcons.check
-                      : LucideIcons.download,
+                      ? Icons.check_circle_rounded
+                      : Icons.download_for_offline_rounded,
                   label: dlLabel,
                   enabled: canDownload,
                   onTap: () {
@@ -257,7 +259,7 @@ class _SongCardState extends State<SongCard>
                   },
                 ),
                 _MenuTile(
-                  icon: LucideIcons.listPlus,
+                  icon: Icons.queue_music_rounded,
                   label: 'Add to queue',
                   onTap: () {
                     Navigator.pop(sheetCtx);
@@ -266,7 +268,7 @@ class _SongCardState extends State<SongCard>
                 ),
                 if (widget.onAddToPlaylist != null)
                   _MenuTile(
-                    icon: LucideIcons.listMusic,
+                    icon: Icons.playlist_add_rounded,
                     label: 'Add to playlist',
                     onTap: () {
                       Navigator.pop(sheetCtx);
@@ -275,7 +277,7 @@ class _SongCardState extends State<SongCard>
                   ),
                 if (widget.onDelete != null)
                   _MenuTile(
-                    icon: LucideIcons.trash2,
+                    icon: Icons.delete_rounded,
                     label: 'Delete',
                     destructive: true,
                     onTap: () {
@@ -298,10 +300,9 @@ class _SongCardState extends State<SongCard>
     final leftReveal = (-_dragX / _revealPx).clamp(0.0, 1.0);
 
     final IconData leftIcon = switch (widget.swipeLeft) {
-      SwipeLeftKind.delete => LucideIcons.trash2,
-      SwipeLeftKind.like =>
-        widget.liked ? Icons.favorite_rounded : LucideIcons.heart,
-      SwipeLeftKind.download => LucideIcons.download,
+      SwipeLeftKind.delete => Icons.delete_rounded,
+      SwipeLeftKind.like => Icons.favorite_rounded,
+      SwipeLeftKind.download => Icons.download_for_offline_rounded,
     };
 
     return Stack(
@@ -475,8 +476,8 @@ class _SongCardState extends State<SongCard>
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
-                                          LucideIcons.arrowDown,
-                                          size: 9.5,
+                                          Icons.arrow_downward_rounded,
+                                          size: 11,
                                           color: c.primaryForeground,
                                         ),
                                       ),
@@ -520,7 +521,7 @@ class _SongCardState extends State<SongCard>
                           padding: const EdgeInsets.only(right: 4),
                           child: Icon(
                             Icons.favorite_rounded,
-                            size: 16,
+                            size: 19,
                             color: c.primary,
                           ),
                         ),
@@ -578,8 +579,8 @@ class _SongCardState extends State<SongCard>
                         tooltip: 'More actions',
                         visualDensity: VisualDensity.compact,
                         icon: Icon(
-                          LucideIcons.ellipsisVertical,
-                          size: 18,
+                          Icons.more_vert_rounded,
+                          size: 22,
                           color: c.mutedForeground,
                         ),
                       ),

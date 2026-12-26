@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/navigation_controller.dart';
 import '../../app/providers.dart';
@@ -133,8 +132,8 @@ class _ArtistDetailScreenState extends ConsumerState<ArtistDetailScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  LucideIcons.chevronLeft,
-                  size: 20,
+                  Icons.arrow_back_rounded,
+                  size: 22,
                   color: c.foreground,
                 ),
               ),
@@ -150,8 +149,8 @@ class _ArtistDetailScreenState extends ConsumerState<ArtistDetailScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    LucideIcons.settings,
-                    size: 18,
+                    Icons.settings_rounded,
+                    size: 21,
                     color: c.foreground,
                   ),
                 ),
@@ -248,8 +247,8 @@ class _ArtistDetailScreenState extends ConsumerState<ArtistDetailScreen> {
                                 ),
                         tooltip: 'Shuffle artist',
                         icon: Icon(
-                          LucideIcons.shuffle,
-                          size: 22,
+                          Icons.shuffle_rounded,
+                          size: 26,
                           color: c.mutedForeground,
                         ),
                       ),

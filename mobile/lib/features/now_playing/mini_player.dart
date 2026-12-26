@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/marquee.dart';
@@ -150,8 +149,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           icon: Icon(
                             liked
                                 ? Icons.check_circle_rounded
-                                : LucideIcons.circlePlus,
-                            size: 22,
+                                : Icons.add_circle_rounded,
+                            size: 25,
                             color: liked ? c.primary : Colors.white,
                           ),
                         ),
@@ -166,7 +165,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                             player.playing
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,
-                            size: 28,
+                            size: 30,
                             color: Colors.white,
                           ),
                         ),

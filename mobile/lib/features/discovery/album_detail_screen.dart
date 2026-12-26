@@ -3,7 +3,6 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/navigation_controller.dart';
 import '../../app/providers.dart';
@@ -148,8 +147,8 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  LucideIcons.chevronLeft,
-                  size: 20,
+                  Icons.arrow_back_rounded,
+                  size: 22,
                   color: c.foreground,
                 ),
               ),
@@ -165,8 +164,8 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    LucideIcons.settings,
-                    size: 18,
+                    Icons.settings_rounded,
+                    size: 21,
                     color: c.foreground,
                   ),
                 ),
@@ -279,8 +278,8 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
                             onPressed: _downloadAlbum,
                             tooltip: 'Download album',
                             icon: Icon(
-                              LucideIcons.arrowDownCircle,
-                              size: 22,
+                              Icons.download_for_offline_rounded,
+                              size: 26,
                               color: c.mutedForeground,
                             ),
                           ),
@@ -302,8 +301,8 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
                                     ),
                             tooltip: 'Shuffle album',
                             icon: Icon(
-                              LucideIcons.shuffle,
-                              size: 22,
+                              Icons.shuffle_rounded,
+                              size: 26,
                               color: c.mutedForeground,
                             ),
                           ),
