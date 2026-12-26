@@ -49,6 +49,7 @@ class LyricsPanel extends ConsumerStatefulWidget {
     this.edgeFade = false,
     this.onColoredSurface = false,
     this.maxHeight,
+    this.onShareLines,
   });
 
   final Song track;
@@ -56,6 +57,7 @@ class LyricsPanel extends ConsumerStatefulWidget {
   final bool edgeFade;
   final bool onColoredSurface;
   final double? maxHeight;
+  final void Function(List<String> lines, int activeIndex)? onShareLines;
 
   @override
   ConsumerState<LyricsPanel> createState() => _LyricsPanelState();
@@ -293,6 +295,7 @@ class _LyricsPanelState extends ConsumerState<LyricsPanel>
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final hideSyncBar = ref.watch(hideLyricsSyncControlsProvider);
     final onColor = widget.onColoredSurface;
     final primaryInk = onColor ? Colors.white : c.foreground;
     final secondaryInk = onColor
@@ -643,19 +646,30 @@ class _LyricsPanelState extends ConsumerState<LyricsPanel>
           ],
         );
 
-        final offsetBar = Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Center(
-            child: _SpotifySyncPill(
-              offsetMs: _offsetMs,
-              disabled: _savingOffset,
-              onColoredSurface: onColor,
-              onMinus: () => _nudgeOffset(-100),
-              onPlus: () => _nudgeOffset(100),
-              onRematch: () => _loadForTrack(widget.track, fresh: true),
-            ),
-          ),
-        );
+        final offsetBar = hideSyncBar
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Center(
+                  child: _SpotifySyncPill(
+                    offsetMs: _offsetMs,
+                    disabled: _savingOffset,
+                    onColoredSurface: onColor,
+                    onMinus: () => _nudgeOffset(-100),
+                    onPlus: () => _nudgeOffset(100),
+                    onRematch: () => _loadForTrack(widget.track, fresh: true),
+                    onShare: widget.onShareLines == null
+                        ? null
+                        : () => widget.onShareLines!(
+                              _lines
+                                  .map((l) => l.text.trim())
+                                  .where((t) => t.isNotEmpty)
+                                  .toList(),
+                              _activeIndex,
+                            ),
+                  ),
+                ),
+              );
 
         if (widget.maxHeight != null) {
           return Column(
@@ -686,6 +700,7 @@ class _SpotifySyncPill extends StatelessWidget {
     required this.onMinus,
     required this.onPlus,
     required this.onRematch,
+    this.onShare,
   });
 
   final int offsetMs;
@@ -694,6 +709,7 @@ class _SpotifySyncPill extends StatelessWidget {
   final VoidCallback onMinus;
   final VoidCallback onPlus;
   final VoidCallback onRematch;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -758,6 +774,17 @@ class _SpotifySyncPill extends StatelessWidget {
             disabled: disabled,
             onTap: onPlus,
           ),
+          if (onShare != null) ...[
+            Container(width: 1, height: 16, color: divider),
+            IconButton(
+              onPressed: onShare,
+              tooltip: 'Share lyrics PNG',
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.all(6),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              icon: Icon(Icons.share_rounded, size: 15, color: fg),
+            ),
+          ],
         ],
       ),
     );

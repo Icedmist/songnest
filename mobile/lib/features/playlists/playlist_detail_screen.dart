@@ -18,8 +18,10 @@ import '../../shared/widgets/playlist_mosaic.dart';
 import '../../shared/widgets/skeleton_card.dart';
 import '../../shared/widgets/song_artwork.dart';
 import '../../shared/widgets/song_card.dart';
+import '../account/user_profile.dart';
 import '../library/download_queue_controller.dart';
 import '../library/music_data_controller.dart';
+import '../share/share_card_sheet.dart';
 import 'add_to_playlist_sheet.dart';
 import 'playlists_controller.dart';
 
@@ -61,6 +63,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   bool _loading = true;
   String? _error;
   bool _savingCurated = false;
+  bool _syncing = false;
 
   @override
   void initState() {
@@ -438,6 +441,43 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                             ),
                           ),
                         if (localPl != null) ...[
+                          if (localPl.canAutoSync)
+                            IconButton(
+                              onPressed: _syncing
+                                  ? null
+                                  : () async {
+                                      setState(() => _syncing = true);
+                                      try {
+                                        await ref
+                                            .read(playlistsProvider.notifier)
+                                            .syncImportedPlaylist(localPl);
+                                        await _loadTracks();
+                                      } catch (e) {
+                                        ref.read(toastProvider.notifier).show(
+                                              'Sync failed: ${e.toString().replaceFirst('Exception: ', '')}',
+                                            );
+                                      } finally {
+                                        if (mounted) {
+                                          setState(() => _syncing = false);
+                                        }
+                                      }
+                                    },
+                              tooltip: 'Auto-pull latest tracks',
+                              icon: _syncing
+                                  ? SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: c.primary,
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.sync_rounded,
+                                      size: 23,
+                                      color: c.primary,
+                                    ),
+                            ),
                           IconButton(
                             onPressed: () => _renameLocal(localPl),
                             tooltip: 'Rename playlist',
@@ -464,6 +504,31 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                             ),
                           ),
                         ],
+                        if (_tracks.isNotEmpty)
+                          IconButton(
+                            onPressed: () {
+                              final profile = ref.read(userProfileProvider);
+                              showSharePlaylistSheet(
+                                context,
+                                title: title,
+                                subtitle: subtitle,
+                                covers: localPl != null
+                                    ? localPl.covers
+                                    : (heroCover.isNotEmpty ? [heroCover] : const []),
+                                tracks: _tracks,
+                                creatorName: localPl != null
+                                    ? profile.displayName
+                                    : (curated?.creator ?? 'Songnest'),
+                                seedColor: c.artworkTint,
+                              );
+                            },
+                            tooltip: 'Share playlist PNG',
+                            icon: Icon(
+                              Icons.share_rounded,
+                              size: 22,
+                              color: c.mutedForeground,
+                            ),
+                          ),
                         const Spacer(),
                         BouncyTap(
                           haptic: true,

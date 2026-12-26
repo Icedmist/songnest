@@ -6,6 +6,7 @@ import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/marquee.dart';
 import '../player/player_controller.dart';
+import '../share/share_card_sheet.dart';
 import 'lyrics_panel.dart';
 
 /// Authentic Spotify full-screen lyrics view:
@@ -108,7 +109,33 @@ class FullScreenLyricsScreen extends ConsumerWidget {
                             ),
                           ),
                   ),
-                  const SizedBox(width: 50),
+                  if (track != null)
+                    Material(
+                      color: Colors.black.withValues(alpha: 0.24),
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: IconButton(
+                        onPressed: () => showShareLyricsSheet(
+                          context,
+                          track: track,
+                          lines: [track.title, track.artist],
+                          seedColor: c.artworkTint,
+                        ),
+                        tooltip: 'Share lyrics PNG',
+                        constraints: const BoxConstraints(
+                          minWidth: 38,
+                          minHeight: 38,
+                        ),
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(
+                          Icons.share_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(width: 38),
                 ],
               ),
             ),
@@ -131,6 +158,13 @@ class FullScreenLyricsScreen extends ConsumerWidget {
                     large: true,
                     onColoredSurface: true,
                     edgeFade: true,
+                    onShareLines: (lines, activeIdx) => showShareLyricsSheet(
+                      context,
+                      track: track,
+                      lines: lines,
+                      initialIndex: activeIdx < 0 ? 0 : activeIdx,
+                      seedColor: c.artworkTint,
+                    ),
                   ),
                 ),
               ),

@@ -9,6 +9,7 @@ import '../../core/local/storage_manager.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/playful_motion.dart';
+import '../account/user_profile.dart';
 import '../player/player_controller.dart';
 import '../widgets/home_widget_controller.dart';
 import '../widgets/widget_models.dart';
@@ -26,12 +27,18 @@ class SettingsSheet extends ConsumerStatefulWidget {
     required this.onOpenDiagnostics,
     required this.onOpenUpdates,
     this.onOpenWidgets,
+    this.onOpenAccount,
+    this.onOpenGuide,
+    this.onReplayOnboarding,
   });
 
   final VoidCallback onClose;
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onOpenUpdates;
   final VoidCallback? onOpenWidgets;
+  final VoidCallback? onOpenAccount;
+  final VoidCallback? onOpenGuide;
+  final VoidCallback? onReplayOnboarding;
 
   @override
   ConsumerState<SettingsSheet> createState() => _SettingsSheetState();
@@ -118,6 +125,9 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
     final themeMode = ref.watch(themeModeProvider);
     final amoledMode = ref.watch(amoledModeProvider);
     final palette = ref.watch(themePaletteProvider);
+    final selectedFont = ref.watch(fontFamilyProvider);
+    final hideLyricsSync = ref.watch(hideLyricsSyncControlsProvider);
+    final profile = ref.watch(userProfileProvider);
     final dynamicAccent = ref.watch(dynamicArtworkAccentProvider);
     final playfulMotion = ref.watch(playfulMotionProvider);
     final autoplayRadio = ref.watch(autoplayRadioProvider);
@@ -165,6 +175,90 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, 8, 20, bottomPad + 24),
               children: [
+                if (widget.onOpenAccount != null) ...[
+                  BouncyTap(
+                    haptic: true,
+                    onTap: () {
+                      widget.onOpenAccount!();
+                      widget.onClose();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: c.primary.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: profile.avatarColor,
+                              shape: BoxShape.circle,
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            alignment: Alignment.center,
+                            child: profile.avatarBytes != null
+                                ? Image.memory(
+                                    profile.avatarBytes!,
+                                    width: 42,
+                                    height: 42,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Text(
+                                    profile.initials,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  profile.displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: c.foreground,
+                                  ),
+                                ),
+                                Text(
+                                  'Account Center · .songnest Backup & Share Card',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: c.mutedForeground,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            LucideIcons.chevronRight,
+                            size: 18,
+                            color: c.mutedForeground,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Row(
                   children: [
                     Icon(
@@ -336,7 +430,90 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                     },
                   ),
                 ),
+                const SizedBox(height: 14),
+                Text(
+                  'CUSTOM FONT',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 2.0,
+                    color: c.mutedForeground,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 62,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: SongnestFont.values.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (context, idx) {
+                      final f = SongnestFont.values[idx];
+                      final selected = selectedFont == f;
+                      return BouncyTap(
+                        haptic: true,
+                        onTap: () => ref
+                            .read(fontFamilyProvider.notifier)
+                            .setFont(f),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? c.primary.withValues(alpha: 0.16)
+                                : c.subtleFill,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: selected
+                                  ? c.primary
+                                  : c.border.withValues(alpha: 0.4),
+                              width: selected ? 1.8 : 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                f.label,
+                                style: TextStyle(
+                                  fontFamily: f.fontFamily,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: selected
+                                      ? c.foreground
+                                      : c.mutedForeground,
+                                ),
+                              ),
+                              Text(
+                                f.sampleTag,
+                                style: TextStyle(
+                                  fontFamily: f.fontFamily,
+                                  fontSize: 10,
+                                  color: c.mutedForeground,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
                 const SizedBox(height: 12),
+                _SettingsSwitchTile(
+                  icon: Icons.lyrics_rounded,
+                  label: 'Hide lyrics timing controls',
+                  subtitle:
+                      'Hide the ±100ms speed/sync bar for a clean lyrics screen',
+                  value: hideLyricsSync,
+                  onChanged: (v) => ref
+                      .read(hideLyricsSyncControlsProvider.notifier)
+                      .setHidden(v),
+                ),
+                const SizedBox(height: 8),
                 _SettingsSwitchTile(
                   icon: LucideIcons.sparkles,
                   label: 'Dynamic artwork accent',
@@ -366,6 +543,17 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                       .read(autoplayRadioProvider.notifier)
                       .setEnabled(v),
                 ),
+                if (widget.onOpenGuide != null) ...[
+                  const SizedBox(height: 8),
+                  _SettingsTile(
+                    icon: Icons.menu_book_rounded,
+                    label: 'App Guide & Onboarding Tour',
+                    onTap: () {
+                      widget.onOpenGuide!();
+                      widget.onClose();
+                    },
+                  ),
+                ],
                 const SizedBox(height: 16),
                 if (widget.onOpenWidgets != null) ...[
                   BouncyTap(

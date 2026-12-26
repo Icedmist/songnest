@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/songnest_theme.dart';
+import '../features/account/account_center_screen.dart';
 import '../features/diagnostics/diagnostics_screen.dart';
 import '../features/discovery/album_detail_screen.dart';
 import '../features/discovery/artist_detail_screen.dart';
@@ -16,6 +17,8 @@ import '../features/lyrics/full_screen_lyrics_screen.dart';
 import '../features/lyrics/lyrics_panel.dart';
 import '../features/now_playing/mini_player.dart';
 import '../features/now_playing/now_playing_sheet.dart';
+import '../features/onboarding/app_guide_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/player_controller.dart';
 import '../features/playlists/add_to_playlist_sheet.dart';
 import '../features/playlists/playlist_detail_screen.dart';
@@ -23,6 +26,7 @@ import '../features/playlists/spotify_import_sheet.dart';
 import '../features/search/search_controller.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/settings_sheet.dart';
+import '../features/share/share_card_sheet.dart';
 import '../features/updates/updates_screen.dart';
 import '../features/widgets/widget_studio_screen.dart';
 import '../shared/widgets/glass_container.dart';
@@ -116,6 +120,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         AppPage.diagnostics => 'Diagnostics',
         AppPage.update => 'App updates',
         AppPage.widgets => 'Home Screen Widgets',
+        AppPage.account => 'Account Center',
+        AppPage.guide => 'Songnest Guide',
       };
 
   @override
@@ -227,7 +233,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                             children: [
                               if (nav.currentPage == AppPage.library)
                                 GestureDetector(
-                                  onTap: navCtrl.openSettings,
+                                  onTap: () => navCtrl.go(AppPage.account),
                                   child: const SongnestLogoMark(size: 32),
                                 )
                               else
@@ -360,6 +366,13 @@ class _AppShellState extends ConsumerState<AppShell> {
                   onColoredSurface: true,
                   edgeFade: true,
                   maxHeight: 288,
+                  onShareLines: (lines, activeIdx) => showShareLyricsSheet(
+                    context,
+                    track: track,
+                    lines: lines,
+                    initialIndex: activeIdx < 0 ? 0 : activeIdx,
+                    seedColor: c.artworkTint,
+                  ),
                 ),
               ),
 
@@ -379,6 +392,17 @@ class _AppShellState extends ConsumerState<AppShell> {
                   onOpenDiagnostics: () => navCtrl.go(AppPage.diagnostics),
                   onOpenUpdates: () => navCtrl.go(AppPage.update),
                   onOpenWidgets: () => navCtrl.go(AppPage.widgets),
+                  onOpenAccount: () => navCtrl.go(AppPage.account),
+                  onOpenGuide: () => navCtrl.go(AppPage.guide),
+                  onReplayOnboarding: navCtrl.openOnboarding,
+                ),
+              ),
+
+            // Replayable Onboarding overlay
+            if (nav.onboardingOpen)
+              Positioned.fill(
+                child: OnboardingScreen(
+                  onFinished: navCtrl.closeOnboarding,
                 ),
               ),
 
@@ -430,12 +454,22 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
                 _CreateActionRow(
                   icon: Icons.link_rounded,
-                  title: 'Import from Spotify',
-                  subtitle: 'Paste a public Spotify link or CSV (up to 5,000 tracks)',
+                  title: 'Auto-Pull Playlist',
+                  subtitle:
+                      'YouTube Music, Spotify, Deezer, Apple Music, SoundCloud or CSV',
                   onTap: () async {
                     Navigator.pop(sheetCtx);
                     final id = await showSpotifyImportSheet(context, ref);
                     if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
+                  },
+                ),
+                _CreateActionRow(
+                  icon: Icons.person_rounded,
+                  title: 'Account Center & Backups',
+                  subtitle: 'Profile card PNG, .songnest backup & restore seed',
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    navCtrl.go(AppPage.account);
                   },
                 ),
                 _CreateActionRow(
@@ -687,6 +721,23 @@ class _AppShellState extends ConsumerState<AppShell> {
         return WidgetStudioScreen(
           topInset: topInset,
           bottomInset: bottomInset,
+        );
+      case AppPage.account:
+        return AccountCenterScreen(
+          topInset: topInset,
+          bottomInset: bottomInset,
+          onOpenGuide: () => ref.read(navigationProvider.notifier).go(AppPage.guide),
+          onReplayOnboarding: () =>
+              ref.read(navigationProvider.notifier).openOnboarding(),
+        );
+      case AppPage.guide:
+        return AppGuideScreen(
+          topInset: topInset,
+          bottomInset: bottomInset,
+          onReplayOnboarding: () =>
+              ref.read(navigationProvider.notifier).openOnboarding(),
+          onOpenAccountCenter: () =>
+              ref.read(navigationProvider.notifier).go(AppPage.account),
         );
     }
   }

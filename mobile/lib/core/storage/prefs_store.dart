@@ -62,6 +62,10 @@ class PrefsStore {
   static const _themeKey = 'songnest-theme';
   static const _amoledModeKey = 'songnest-amoled-mode';
   static const _paletteKey = 'songnest-palette';
+  static const _fontKey = 'songnest-font';
+  static const _hideLyricsSyncKey = 'songnest-hide-lyrics-sync';
+  static const _onboardingDoneKey = 'songnest-onboarding-done-v1';
+  static const _userProfileKey = 'songnest-user-profile-v1';
   static const _dynamicArtworkKey = 'songnest-dynamic-artwork';
   static const _playfulMotionKey = 'songnest-playful-motion';
   static const _autoplayRadioKey = 'songnest-autoplay-radio';
@@ -106,6 +110,39 @@ class PrefsStore {
 
   Future<void> setPalette(SongnestPalette palette) =>
       _prefs.setString(_paletteKey, palette.storageKey);
+
+  SongnestFont getFont() =>
+      SongnestFont.fromStorage(_prefs.getString(_fontKey));
+
+  Future<void> setFont(SongnestFont font) =>
+      _prefs.setString(_fontKey, font.storageKey);
+
+  bool getHideLyricsSyncControls() =>
+      _prefs.getBool(_hideLyricsSyncKey) ?? false;
+
+  Future<void> setHideLyricsSyncControls(bool hide) =>
+      _prefs.setBool(_hideLyricsSyncKey, hide);
+
+  bool getOnboardingCompleted() =>
+      _prefs.getBool(_onboardingDoneKey) ?? false;
+
+  Future<void> setOnboardingCompleted(bool completed) =>
+      _prefs.setBool(_onboardingDoneKey, completed);
+
+  Map<String, dynamic> getUserProfileMap() {
+    final raw = _prefs.getString(_userProfileKey);
+    if (raw == null || raw.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {
+      // Fall back to empty profile.
+    }
+    return const {};
+  }
+
+  Future<void> setUserProfileMap(Map<String, dynamic> data) =>
+      _prefs.setString(_userProfileKey, jsonEncode(data));
 
   bool getDynamicArtworkAccent() => _prefs.getBool(_dynamicArtworkKey) ?? true;
 

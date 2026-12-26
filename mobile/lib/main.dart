@@ -14,6 +14,7 @@ import 'core/models/music_models.dart';
 import 'core/storage/prefs_store.dart';
 import 'core/theme/songnest_theme.dart';
 import 'features/library/music_data_controller.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/player/audio_engine.dart';
 import 'features/player/player_controller.dart';
 import 'features/widgets/home_widget_controller.dart';
@@ -97,6 +98,8 @@ class _SongnestAppState extends ConsumerState<SongnestApp>
     final themeMode = ref.watch(themeModeProvider);
     final amoledMode = ref.watch(amoledModeProvider);
     final palette = ref.watch(themePaletteProvider);
+    final font = ref.watch(fontFamilyProvider);
+    final onboardingDone = ref.watch(onboardingCompletedProvider);
     final dynamicAccent = ref.watch(dynamicArtworkAccentProvider);
     final playfulMotion = ref.watch(playfulMotionProvider);
     final artPalette = ref.watch(activeArtworkPaletteProvider);
@@ -121,19 +124,27 @@ class _SongnestAppState extends ConsumerState<SongnestApp>
       debugShowCheckedModeBanner: false,
       theme: SongnestTheme.light(
         palette: palette,
+        font: font,
         dynamicPrimary: dynPrimary,
         dynamicAccent: dynSecondary,
         playfulMotion: playfulMotion,
       ),
       darkTheme: SongnestTheme.dark(
         palette: palette,
+        font: font,
         dynamicPrimary: dynPrimary,
         dynamicAccent: dynSecondary,
         playfulMotion: playfulMotion,
         amoled: amoledMode,
       ),
       themeMode: themeMode,
-      home: const AppShell(),
+      home: onboardingDone
+          ? const AppShell()
+          : OnboardingScreen(
+              onFinished: () => ref
+                  .read(onboardingCompletedProvider.notifier)
+                  .setCompleted(true),
+            ),
     );
   }
 }

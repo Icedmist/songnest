@@ -174,21 +174,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SongnestLogoMark(size: 32),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Songnest',
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                        color: c.primary,
+                child: GestureDetector(
+                  onTap: () => navCtrl.go(AppPage.account),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SongnestLogoMark(size: 32),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Songnest',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                          color: c.primary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               IconButton(
@@ -419,11 +422,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: c.primary,
                   ),
                   label: const Text(
-                    'Import Spotify',
+                    'Auto-Pull Playlist',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Roboto',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
