@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/marquee.dart';
+import '../../shared/widgets/seek_bar.dart';
 import '../../shared/widgets/song_artwork.dart';
+import '../library/music_data_controller.dart';
 import '../player/player_controller.dart';
 
-/// Compact mini-player sitting in the frosted bottom stack.
-/// Supports horizontal swipe left/right to skip next/prev and tap to expand
-/// `NowPlayingSheet`.
+/// Spotify-style floating Noir mini-player docked above the bottom nav bar.
+/// Tints subtly with the active track's desaturated Noir artwork wash, shows a
+/// flush 2.5px bottom progress line, quick Like + Play/Pause controls, and
+/// supports horizontal swipe left/right to skip next/prev.
 class MiniPlayer extends ConsumerStatefulWidget {
   const MiniPlayer({super.key, required this.onOpen});
 
@@ -29,121 +33,167 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
     if (track == null) return const SizedBox.shrink();
 
     final ctrl = ref.read(playerProvider.notifier);
+    final data = ref.watch(musicDataProvider);
+    final dataCtrl = ref.read(musicDataProvider.notifier);
+    final liked = data.isLiked(track);
     final c = context.colors;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onOpen,
-      onHorizontalDragUpdate: (d) {
-        setState(() => _dragX = (_dragX + d.delta.dx * 0.45).clamp(-96.0, 96.0));
-      },
-      onHorizontalDragEnd: (d) {
-        final vx = d.velocity.pixelsPerSecond.dx;
-        if (_dragX < -60 || vx < -500) {
-          ctrl.next(manual: true);
-        } else if (_dragX > 60 || vx > 500) {
-          ctrl.prev();
-        }
-        setState(() => _dragX = 0);
-      },
-      onHorizontalDragCancel: () => setState(() => _dragX = 0),
-      child: Transform.translate(
-        offset: Offset(_dragX, 0),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(
-                    color: c.primary.withValues(alpha: 0.55),
-                    width: 1.6,
+    final cardTint = c.artworkTint != null
+        ? Color.alphaBlend(
+            c.artworkTint!.withValues(alpha: 0.48),
+            c.card,
+          )
+        : c.card;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onOpen,
+        onHorizontalDragUpdate: (d) {
+          setState(
+            () => _dragX = (_dragX + d.delta.dx * 0.45).clamp(-96.0, 96.0),
+          );
+        },
+        onHorizontalDragEnd: (d) {
+          final vx = d.velocity.pixelsPerSecond.dx;
+          if (_dragX < -60 || vx < -500) {
+            HapticFeedback.lightImpact();
+            ctrl.next(manual: true);
+          } else if (_dragX > 60 || vx > 500) {
+            HapticFeedback.lightImpact();
+            ctrl.prev();
+          }
+          setState(() => _dragX = 0);
+        },
+        onHorizontalDragCancel: () => setState(() => _dragX = 0),
+        child: Transform.translate(
+          offset: Offset(_dragX, 0),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              decoration: BoxDecoration(
+                color: cardTint,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: c.border.withValues(alpha: 0.55),
+                  width: 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
                   ),
-                ),
-                child: SongArtwork(
-                  url: track.coverUrl,
-                  width: 48,
-                  height: 48,
-                  borderRadius: 11.5,
-                  iconSize: 20,
-                ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MarqueeText(
-                      text: track.title,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                        color: c.foreground,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    if (player.resolving || player.buffering)
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: 12,
-                            height: 12,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.0,
-                              color: c.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              player.resolving
-                                  ? 'Finding the song…'
-                                  : 'Getting the song ready…',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: c.mutedForeground,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      MarqueeText(
-                        text: track.artist,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: c.mutedForeground,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 7, 4, 6),
+                    child: Row(
+                      children: [
+                        SongArtwork(
+                          url: track.coverUrl,
+                          width: 42,
+                          height: 42,
+                          borderRadius: 6,
+                          iconSize: 18,
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 42,
-                height: 42,
-                child: FilledButton(
-                  onPressed: ctrl.toggle,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: c.primary,
-                    foregroundColor: c.primaryForeground,
-                    shape: const CircleBorder(),
-                    padding: EdgeInsets.zero,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              MarqueeText(
+                                text: track.title,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                  color: c.foreground,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              if (player.resolving || player.buffering)
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 11,
+                                      height: 11,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.8,
+                                        color: c.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        player.resolving
+                                            ? 'Finding the song…'
+                                            : 'Getting the song ready…',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: c.mutedForeground,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                MarqueeText(
+                                  text: track.artist,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: c.mutedForeground,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            dataCtrl.toggleLike(track);
+                          },
+                          tooltip: liked ? 'Unlike' : 'Like',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            liked
+                                ? Icons.favorite_rounded
+                                : LucideIcons.heart,
+                            size: 20,
+                            color: liked ? c.primary : c.mutedForeground,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            ctrl.toggle();
+                          },
+                          tooltip: player.playing ? 'Pause' : 'Play',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            player.playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 28,
+                            color: c.foreground,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Icon(
-                    player.playing ? LucideIcons.pause : LucideIcons.play,
-                    size: 19,
-                  ),
-                ),
+                  const MobileSeekBar(),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

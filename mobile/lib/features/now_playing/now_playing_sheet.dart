@@ -215,42 +215,47 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                 color: c.background,
                 child: Stack(
                   children: [
-                    // Ambient blurred album cover wash
-                    if (track != null && track.coverUrl.isNotEmpty)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
+                    // Subtle Noir artwork-tinted backdrop wash
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (track != null && track.coverUrl.isNotEmpty)
                               ImageFiltered(
                                 imageFilter: ImageFilter.blur(
-                                  sigmaX: 48,
-                                  sigmaY: 48,
+                                  sigmaX: 54,
+                                  sigmaY: 54,
                                 ),
-                                child: SongArtworkImage(
-                                  url: track.coverUrl,
-                                  fit: BoxFit.cover,
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  colorBlendMode: BlendMode.darken,
-                                ),
-                              ),
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      c.background.withValues(alpha: 0.28),
-                                      c.background.withValues(alpha: 0.66),
-                                      c.background,
-                                    ],
+                                child: Opacity(
+                                  opacity: 0.34,
+                                  child: SongArtworkImage(
+                                    url: track.coverUrl,
+                                    fit: BoxFit.cover,
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    colorBlendMode: BlendMode.darken,
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    (c.artworkTint ?? c.muted)
+                                        .withValues(alpha: 0.52),
+                                    c.background.withValues(alpha: 0.88),
+                                    c.background,
+                                  ],
+                                  stops: const [0.0, 0.52, 1.0],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                    ),
 
                     // Scrollable content
                     Column(
@@ -293,13 +298,35 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         color: c.mutedForeground,
                                       ),
                                     ),
-                                    Text(
-                                      full ? 'QUEUE' : 'NOW PLAYING',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 2.8,
-                                        color: c.mutedForeground,
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            full
+                                                ? 'PLAYING QUEUE'
+                                                : 'PLAYING FROM',
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 1.8,
+                                              color: c.mutedForeground,
+                                            ),
+                                          ),
+                                          if (track != null && !full)
+                                            Text(
+                                              track.album.isNotEmpty
+                                                  ? track.album
+                                                  : track.artist,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: c.foreground,
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
                                     if (track != null && activeDz != null)
@@ -365,23 +392,18 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       child: Center(
                                         child: ConstrainedBox(
                                           constraints: const BoxConstraints(
-                                            maxWidth: 320,
+                                            maxWidth: 344,
                                           ),
                                           child: Container(
                                             decoration: BoxDecoration(
                                               borderRadius:
-                                                  BorderRadius.circular(26),
-                                              border: Border.all(
-                                                color: c.primary
-                                                    .withValues(alpha: 0.55),
-                                                width: 2.0,
-                                              ),
+                                                  BorderRadius.circular(12),
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: c.primary
-                                                      .withValues(alpha: 0.22),
-                                                  blurRadius: 24,
-                                                  offset: const Offset(0, 10),
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.55),
+                                                  blurRadius: 32,
+                                                  offset: const Offset(0, 14),
                                                 ),
                                               ],
                                             ),
@@ -389,7 +411,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               aspectRatio: 1,
                                               child: SongArtwork(
                                                 url: track.coverUrl,
-                                                borderRadius: 24,
+                                                borderRadius: 12,
                                                 iconSize: 56,
                                               ),
                                             ),
@@ -521,7 +543,16 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
 
                                 const SizedBox(height: 16),
 
-                                // Timestamps + SeekBar
+                                // Spotify-style SeekBar + timestamps underneath
+                                SongnestSeekBar(
+                                  value: durSecs > 0
+                                      ? (time.positionSeconds / durSecs)
+                                          .clamp(0.0, 1.0)
+                                      : 0,
+                                  durationSeconds: durSecs,
+                                  barHeight: 4,
+                                  onSeek: playerCtrl.seekToRatio,
+                                ),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -529,7 +560,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                     Text(
                                       formatTime(time.positionSeconds),
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
                                         color: c.mutedForeground,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
@@ -539,7 +571,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                     Text(
                                       formatTime(durSecs),
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
                                         color: c.mutedForeground,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
@@ -548,49 +581,54 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                     ),
                                   ],
                                 ),
-                                SongnestSeekBar(
-                                  value: durSecs > 0
-                                      ? (time.positionSeconds / durSecs)
-                                          .clamp(0.0, 1.0)
-                                      : 0,
-                                  durationSeconds: durSecs,
-                                  barHeight: 7,
-                                  onSeek: playerCtrl.seekToRatio,
-                                ),
 
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 12),
 
-                                // Transport controls
+                                // Spotify-style Transport Controls with active dots
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    IconButton(
-                                      onPressed: playerCtrl.toggleShuffle,
-                                      tooltip: player.shuffle
-                                          ? 'Shuffle on'
-                                          : 'Shuffle off',
-                                      icon: Icon(
-                                        LucideIcons.shuffle,
-                                        size: 20,
-                                        color: player.shuffle
-                                            ? c.foreground
-                                            : c.mutedForeground,
-                                      ),
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          onPressed: playerCtrl.toggleShuffle,
+                                          tooltip: player.shuffle
+                                              ? 'Shuffle on'
+                                              : 'Shuffle off',
+                                          icon: Icon(
+                                            LucideIcons.shuffle,
+                                            size: 21,
+                                            color: player.shuffle
+                                                ? c.primary
+                                                : c.mutedForeground,
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 4,
+                                          height: 4,
+                                          decoration: BoxDecoration(
+                                            color: player.shuffle
+                                                ? c.primary
+                                                : Colors.transparent,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 8),
                                     IconButton(
                                       onPressed: playerCtrl.prev,
                                       tooltip: 'Previous track',
                                       icon: Icon(
-                                        LucideIcons.skipBack,
-                                        size: 24,
+                                        Icons.skip_previous_rounded,
+                                        size: 36,
                                         color: c.foreground,
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
                                     SizedBox(
-                                      width: 58,
-                                      height: 58,
+                                      width: 64,
+                                      height: 64,
                                       child: FilledButton(
                                         onPressed: playerCtrl.toggle,
                                         style: FilledButton.styleFrom(
@@ -601,81 +639,70 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         ),
                                         child: Icon(
                                           player.playing
-                                              ? LucideIcons.pause
-                                              : LucideIcons.play,
-                                          size: 26,
+                                              ? Icons.pause_rounded
+                                              : Icons.play_arrow_rounded,
+                                          size: 34,
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
                                     IconButton(
                                       onPressed: () =>
                                           playerCtrl.next(manual: true),
                                       tooltip: 'Next track',
                                       icon: Icon(
-                                        LucideIcons.skipForward,
-                                        size: 24,
+                                        Icons.skip_next_rounded,
+                                        size: 36,
                                         color: c.foreground,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    IconButton(
-                                      onPressed: playerCtrl.cycleRepeat,
-                                      tooltip: 'Repeat: ${player.repeat.name}',
-                                      icon: Icon(
-                                        player.repeat == RepeatMode.one
-                                            ? LucideIcons.repeat1
-                                            : LucideIcons.repeat,
-                                        size: 20,
-                                        color: player.repeat == RepeatMode.off
-                                            ? c.mutedForeground
-                                            : c.foreground,
-                                      ),
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          onPressed: playerCtrl.cycleRepeat,
+                                          tooltip:
+                                              'Repeat: ${player.repeat.name}',
+                                          icon: Icon(
+                                            player.repeat == RepeatMode.one
+                                                ? LucideIcons.repeat1
+                                                : LucideIcons.repeat,
+                                            size: 21,
+                                            color:
+                                                player.repeat == RepeatMode.off
+                                                    ? c.mutedForeground
+                                                    : c.primary,
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 4,
+                                          height: 4,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                player.repeat == RepeatMode.off
+                                                    ? Colors.transparent
+                                                    : c.primary,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
 
                                 if (!full) ...[
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 4,
-                                    runSpacing: 2,
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      TextButton.icon(
-                                        onPressed: () => setState(
-                                            () => _showQueue = !_showQueue),
-                                        icon: Icon(
-                                          LucideIcons.listMusic,
-                                          size: 15,
-                                          color: c.mutedForeground,
-                                        ),
-                                        label: Text(
-                                          'QUEUE (${player.queuedCount})',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: 1.8,
-                                            color: c.mutedForeground,
-                                          ),
-                                        ),
-                                      ),
-                                      TextButton.icon(
+                                      IconButton(
                                         onPressed:
-                                            navCtrl.openFullScreenLyrics,
+                                            playerCtrl.openSystemEqualizer,
+                                        tooltip: 'System Equalizer',
                                         icon: Icon(
-                                          LucideIcons.micVocal,
-                                          size: 15,
+                                          LucideIcons.slidersHorizontal,
+                                          size: 19,
                                           color: c.mutedForeground,
-                                        ),
-                                        label: Text(
-                                          'LYRICS',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: 1.8,
-                                            color: c.mutedForeground,
-                                          ),
                                         ),
                                       ),
                                       TextButton.icon(
@@ -683,7 +710,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                             _showSleepTimerSheet(context),
                                         icon: Icon(
                                           LucideIcons.moon,
-                                          size: 15,
+                                          size: 16,
                                           color: player.hasSleepTimer
                                               ? c.primary
                                               : c.mutedForeground,
@@ -696,57 +723,120 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                                   : 'SLEEP',
                                           style: TextStyle(
                                             fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: 1.8,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.4,
                                             color: player.hasSleepTimer
                                                 ? c.primary
                                                 : c.mutedForeground,
                                           ),
                                         ),
                                       ),
-                                      IconButton(
-                                        onPressed:
-                                            playerCtrl.openSystemEqualizer,
-                                        tooltip: 'System Equalizer',
-                                        visualDensity: VisualDensity.compact,
-                                        icon: Icon(
-                                          LucideIcons.slidersHorizontal,
-                                          size: 16,
-                                          color: c.mutedForeground,
-                                        ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                            onPressed:
+                                                navCtrl.openFullScreenLyrics,
+                                            tooltip: 'Full-screen lyrics',
+                                            icon: Icon(
+                                              LucideIcons.micVocal,
+                                              size: 19,
+                                              color: c.mutedForeground,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            onPressed: () => setState(
+                                              () => _showQueue = !_showQueue,
+                                            ),
+                                            tooltip:
+                                                'Queue (${player.queuedCount})',
+                                            icon: Icon(
+                                              LucideIcons.listMusic,
+                                              size: 20,
+                                              color: _showQueue
+                                                  ? c.primary
+                                                  : c.mutedForeground,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
                                 ],
 
                                 if (!full && widget.lyricsBuilder != null) ...[
-                                  const SizedBox(height: 12),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'LYRICS',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 2.2,
-                                          color: c.mutedForeground,
-                                        ),
+                                  const SizedBox(height: 14),
+                                  Container(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      14,
+                                      14,
+                                      14,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Color.alphaBlend(
+                                        (c.artworkTint ?? c.muted)
+                                            .withValues(alpha: 0.48),
+                                        c.card,
                                       ),
-                                      TextButton(
-                                        onPressed: navCtrl.openFullScreenLyrics,
-                                        child: Text(
-                                          'Expand',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: c.mutedForeground,
-                                          ),
-                                        ),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: c.border.withValues(alpha: 0.5),
                                       ),
-                                    ],
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              'Lyrics',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w800,
+                                                color: c.foreground,
+                                              ),
+                                            ),
+                                            TextButton.icon(
+                                              onPressed:
+                                                  navCtrl.openFullScreenLyrics,
+                                              style: TextButton.styleFrom(
+                                                backgroundColor: c.background
+                                                    .withValues(alpha: 0.42),
+                                                foregroundColor: c.foreground,
+                                                shape: const StadiumBorder(),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 4,
+                                                ),
+                                                minimumSize: Size.zero,
+                                                tapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                              ),
+                                              icon: const Icon(
+                                                LucideIcons.maximize2,
+                                                size: 13,
+                                              ),
+                                              label: const Text(
+                                                'Expand',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        widget.lyricsBuilder!(track),
+                                      ],
+                                    ),
                                   ),
-                                  widget.lyricsBuilder!(track),
                                 ],
 
                                 if (_showQueue || full) ...[

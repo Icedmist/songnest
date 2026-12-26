@@ -55,6 +55,11 @@ enum HomeWidgetStyle {
 
 /// Surface & color treatment for home screen widgets.
 enum HomeWidgetTheme {
+  noir(
+    id: 'noir',
+    label: 'Noir',
+    subtitle: 'Obsidian monochrome with crisp platinum controls',
+  ),
   dynamicArt(
     id: 'dynamic_art',
     label: 'Dynamic Art',

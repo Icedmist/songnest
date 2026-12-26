@@ -171,25 +171,39 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
             ),
             children: [
               Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SongArtwork(
-                    url: album.coverUrl,
-                    width: 168,
-                    height: 168,
-                    borderRadius: 24,
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.48),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: SongArtwork(
+                        url: album.coverUrl,
+                        width: 210,
+                        height: 210,
+                        borderRadius: 10,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
                   Text(
                     album.title,
-                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
                       color: c.foreground,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   GestureDetector(
                     onTap: album.artistId != null
                         ? () => ref.read(navigationProvider.notifier).openArtist(
@@ -201,54 +215,30 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
                             )
                         : null,
                     child: Text(
-                      '${album.artist}${album.releaseDate.isNotEmpty ? ' · ${album.releaseDate.split('-').first}' : ''}',
-                      textAlign: TextAlign.center,
+                      '${album.artist}${album.releaseDate.isNotEmpty ? ' · Album · ${album.releaseDate.split('-').first}' : ' · Album'}',
                       style: TextStyle(
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: album.artistId != null
-                            ? c.primary
+                            ? c.foreground
                             : c.mutedForeground,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
+                  const SizedBox(height: 12),
+                  Row(
                     children: [
-                      BouncyTap(
-                        haptic: true,
-                        onTap: _tracks.isEmpty
-                            ? null
-                            : () => widget.onPlayTracks(
-                                  _tracks.map((h) => h.toSong()).toList(),
-                                  shuffle: false,
-                                ),
-                        child: FilledButton.icon(
-                          onPressed: _tracks.isEmpty
-                              ? null
-                              : () => widget.onPlayTracks(
-                                    _tracks.map((h) => h.toSong()).toList(),
-                                    shuffle: false,
-                                  ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: c.primary,
-                            foregroundColor: c.primaryForeground,
-                            shape: const StadiumBorder(),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 11,
-                            ),
-                          ),
-                          icon: const Icon(LucideIcons.play, size: 16),
-                          label: const Text(
-                            'Play album',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                      if (_tracks.isNotEmpty)
+                        IconButton(
+                          onPressed: _downloadAlbum,
+                          tooltip: 'Download album',
+                          icon: Icon(
+                            LucideIcons.arrowDownCircle,
+                            size: 22,
+                            color: c.mutedForeground,
                           ),
                         ),
-                      ),
+                      const Spacer(),
                       BouncyTap(
                         haptic: true,
                         onTap: _tracks.isEmpty
@@ -257,39 +247,53 @@ class _AlbumDetailScreenState extends ConsumerState<AlbumDetailScreen> {
                                   _tracks.map((h) => h.toSong()).toList(),
                                   shuffle: true,
                                 ),
-                        child: OutlinedButton.icon(
+                        child: IconButton(
                           onPressed: _tracks.isEmpty
                               ? null
                               : () => widget.onPlayTracks(
                                     _tracks.map((h) => h.toSong()).toList(),
                                     shuffle: true,
                                   ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: c.foreground,
-                            side: BorderSide(
-                              color: c.border.withValues(alpha: 0.7),
-                            ),
-                            shape: const StadiumBorder(),
+                          tooltip: 'Shuffle album',
+                          icon: Icon(
+                            LucideIcons.shuffle,
+                            size: 22,
+                            color: c.mutedForeground,
                           ),
-                          icon: const Icon(LucideIcons.shuffle, size: 15),
-                          label: const Text('Shuffle'),
                         ),
                       ),
-                      if (_tracks.isNotEmpty)
-                        IconButton.outlined(
-                          onPressed: _downloadAlbum,
-                          tooltip: 'Download album',
-                          style: IconButton.styleFrom(
-                            side: BorderSide(
-                              color: c.border.withValues(alpha: 0.7),
+                      const SizedBox(width: 6),
+                      BouncyTap(
+                        haptic: true,
+                        onTap: _tracks.isEmpty
+                            ? null
+                            : () => widget.onPlayTracks(
+                                  _tracks.map((h) => h.toSong()).toList(),
+                                  shuffle: false,
+                                ),
+                        child: SizedBox(
+                          width: 52,
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: _tracks.isEmpty
+                                ? null
+                                : () => widget.onPlayTracks(
+                                      _tracks.map((h) => h.toSong()).toList(),
+                                      shuffle: false,
+                                    ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: c.primary,
+                              foregroundColor: c.primaryForeground,
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 30,
                             ),
                           ),
-                          icon: Icon(
-                            LucideIcons.download,
-                            size: 18,
-                            color: c.foreground,
-                          ),
                         ),
+                      ),
                     ],
                   ),
                 ],

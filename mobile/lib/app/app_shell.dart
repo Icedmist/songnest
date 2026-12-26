@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +17,9 @@ import '../features/lyrics/lyrics_panel.dart';
 import '../features/now_playing/mini_player.dart';
 import '../features/now_playing/now_playing_sheet.dart';
 import '../features/player/player_controller.dart';
+import '../features/playlists/add_to_playlist_sheet.dart';
 import '../features/playlists/playlist_detail_screen.dart';
+import '../features/playlists/spotify_import_sheet.dart';
 import '../features/search/search_controller.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/settings_sheet.dart';
@@ -26,8 +27,6 @@ import '../features/updates/updates_screen.dart';
 import '../features/widgets/widget_studio_screen.dart';
 import '../shared/widgets/glass_container.dart';
 import '../shared/widgets/playful_motion.dart';
-import '../shared/widgets/seek_bar.dart';
-import '../shared/widgets/song_artwork.dart';
 import 'navigation_controller.dart';
 import 'providers.dart';
 import 'toast_host.dart';
@@ -142,9 +141,11 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     final activeTrack = player.currentTrack;
     const headerHeight = 56.0;
-    final bottomStackHeight = activeTrack != null ? 132.0 : 68.0;
-    final topInset = topPad + headerHeight + 12;
+    final bottomStackHeight = activeTrack != null ? 128.0 : 62.0;
+    final topInset = topPad + headerHeight + 8;
     final bottomInset = bottomPad + bottomStackHeight + 16;
+
+    final washColor = c.artworkTint ?? c.muted;
 
     return PopScope(
       canPop: false,
@@ -159,24 +160,22 @@ class _AppShellState extends ConsumerState<AppShell> {
         backgroundColor: c.background,
         body: Stack(
           children: [
-            // Rich ambient theme gradient wash across top of app
+            // Subtle cinematic Noir top gradient wash
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              height: 290,
+              height: 240,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
                       colors: [
-                        c.primary.withValues(alpha: 0.22),
-                        c.accent.withValues(alpha: 0.12),
+                        washColor.withValues(alpha: 0.34),
                         c.background.withValues(alpha: 0.0),
                       ],
-                      stops: const [0.0, 0.45, 1.0],
                     ),
                   ),
                 ),
@@ -227,16 +226,17 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
 
-            // Fixed frosted MobileHeader
+            // Fixed sleek Noir MobileHeader
             Positioned(
               top: 0,
               left: 0,
               right: 0,
               child: GlassContainer(
+                opacity: 0.86,
                 border: Border(
                   bottom: BorderSide(
-                    color: c.border.withValues(alpha: 0.65),
-                    width: 1.5,
+                    color: c.border.withValues(alpha: 0.35),
+                    width: 0.8,
                   ),
                 ),
                 padding: EdgeInsets.only(
@@ -262,24 +262,47 @@ class _AppShellState extends ConsumerState<AppShell> {
                                 ),
                               )
                             else
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 4),
-                                child: SongnestLogoMark(size: 34),
+                              GestureDetector(
+                                onTap: navCtrl.openSettings,
+                                child: Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: c.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    LucideIcons.music2,
+                                    size: 16,
+                                    color: c.primaryForeground,
+                                  ),
+                                ),
                               ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 _titleFor(nav.currentPage, nav),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 21,
                                   fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
+                                  letterSpacing: -0.5,
                                   color: c.foreground,
                                 ),
                               ),
                             ),
+                            if (nav.currentPage == AppPage.library)
+                              IconButton(
+                                onPressed: () => _openCreateSheet(context),
+                                tooltip: 'Create or import',
+                                icon: Icon(
+                                  LucideIcons.plus,
+                                  size: 22,
+                                  color: c.foreground,
+                                ),
+                              ),
                             if (nav.currentPage == AppPage.home)
                               IconButton(
                                 onPressed: () {
@@ -308,89 +331,48 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
 
-            // Fixed frosted bottom stack (#bottom-stack) with ambient cover glow
+            // Spotify-style gradient bottom dock: floating MiniPlayer + clean 4-tab Nav
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      c.background.withValues(alpha: 0.0),
+                      c.background.withValues(alpha: 0.92),
+                      c.background,
+                    ],
+                    stops: const [0.0, 0.36, 1.0],
+                  ),
                 ),
-                child: Stack(
-                  children: [
-                    if (activeTrack != null && activeTrack.coverUrl.isNotEmpty)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              ImageFiltered(
-                                imageFilter: ImageFilter.blur(
-                                  sigmaX: 28,
-                                  sigmaY: 28,
-                                ),
-                                child: Opacity(
-                                  opacity: 0.56,
-                                  child: SongArtworkImage(
-                                    url: activeTrack.coverUrl,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.bottomCenter,
-                                    end: Alignment.topCenter,
-                                    colors: [
-                                      c.background.withValues(alpha: 0.72),
-                                      c.background.withValues(alpha: 0.30),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                child: Padding(
+                  padding: EdgeInsets.only(top: 10, bottom: bottomPad),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (activeTrack != null)
+                        MiniPlayer(
+                          onOpen: () => navCtrl.openNowPlaying(),
                         ),
+                      _MobileNav(
+                        current: nav.currentPage,
+                        onNavigate: (page) {
+                          if (page != AppPage.search) {
+                            _searchFocus.unfocus();
+                          }
+                          navCtrl.go(page);
+                        },
+                        onOpenCreate: () {
+                          _searchFocus.unfocus();
+                          _openCreateSheet(context);
+                        },
                       ),
-                    GlassContainer(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(26),
-                      ),
-                      opacity: activeTrack != null ? 0.62 : 0.80,
-                      border: Border(
-                        top: BorderSide(
-                          color: activeTrack != null
-                              ? c.primary.withValues(alpha: 0.45)
-                              : c.border.withValues(alpha: 0.72),
-                          width: 1.6,
-                        ),
-                      ),
-                      padding: EdgeInsets.only(bottom: bottomPad),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (activeTrack != null) ...[
-                            MiniPlayer(
-                              onOpen: () => navCtrl.openNowPlaying(),
-                            ),
-                            const MobileSeekBar(),
-                          ],
-                          _MobileNav(
-                            current: nav.currentPage,
-                            onNavigate: (page) {
-                              if (page != AppPage.search) {
-                                _searchFocus.unfocus();
-                              }
-                              navCtrl.go(page);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -434,6 +416,89 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
+  Future<void> _openCreateSheet(BuildContext context) async {
+    final c = context.colors;
+    final navCtrl = ref.read(navigationProvider.notifier);
+    HapticFeedback.selectionClick();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: c.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: c.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _CreateActionRow(
+                  icon: LucideIcons.listPlus,
+                  title: 'Playlist',
+                  subtitle: 'Build a custom offline playlist',
+                  onTap: () async {
+                    Navigator.pop(sheetCtx);
+                    final id = await showCreatePlaylistDialog(context, ref);
+                    if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
+                  },
+                ),
+                _CreateActionRow(
+                  icon: LucideIcons.link2,
+                  title: 'Import from Spotify',
+                  subtitle: 'Paste a public Spotify link or CSV (up to 5,000 tracks)',
+                  onTap: () async {
+                    Navigator.pop(sheetCtx);
+                    final id = await showSpotifyImportSheet(context, ref);
+                    if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
+                  },
+                ),
+                _CreateActionRow(
+                  icon: Icons.favorite_rounded,
+                  title: 'Liked Songs',
+                  subtitle: 'Jump straight to your saved favourites',
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    navCtrl.go(AppPage.liked);
+                  },
+                ),
+                _CreateActionRow(
+                  icon: LucideIcons.layoutGrid,
+                  title: 'Widget Studio',
+                  subtitle: 'Customize Android home screen widgets',
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    navCtrl.go(AppPage.widgets);
+                  },
+                ),
+                _CreateActionRow(
+                  icon: LucideIcons.settings,
+                  title: 'Settings & Diagnostics',
+                  subtitle: 'Themes, storage, equalizer & engine',
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    navCtrl.openSettings();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildSearchBar(BuildContext context) {
     final c = context.colors;
     final searchCtrl = ref.read(searchControllerProvider.notifier);
@@ -442,23 +507,36 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Center(
       child: Container(
         height: 42,
-        padding: const EdgeInsets.only(left: 14, right: 4),
+        padding: const EdgeInsets.only(left: 14, right: 6),
         decoration: BoxDecoration(
-          color: c.card.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: c.border.withValues(alpha: 0.4)),
+          color: c.primary,
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
+            Icon(
+              LucideIcons.search,
+              size: 18,
+              color: c.primaryForeground.withValues(alpha: 0.78),
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: TextField(
                 controller: _searchCtrl,
                 focusNode: _searchFocus,
                 textInputAction: TextInputAction.search,
-                style: TextStyle(fontSize: 15, color: c.foreground),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: c.primaryForeground,
+                ),
+                cursorColor: c.primaryForeground,
                 decoration: InputDecoration(
-                  hintText: 'Search artist or song',
-                  hintStyle: TextStyle(color: c.mutedForeground),
+                  hintText: 'What do you want to listen to?',
+                  hintStyle: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: c.primaryForeground.withValues(alpha: 0.62),
+                  ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -481,25 +559,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                 },
                 tooltip: 'Clear search',
                 visualDensity: VisualDensity.compact,
-                icon: Icon(LucideIcons.x, size: 16, color: c.mutedForeground),
-              ),
-            SizedBox(
-              width: 34,
-              height: 34,
-              child: FilledButton(
-                onPressed: () {
-                  _searchFocus.unfocus();
-                  searchCtrl.runSearch();
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: c.primary,
-                  foregroundColor: c.primaryForeground,
-                  padding: EdgeInsets.zero,
-                  shape: const CircleBorder(),
+                icon: Icon(
+                  LucideIcons.x,
+                  size: 17,
+                  color: c.primaryForeground,
                 ),
-                child: const Icon(LucideIcons.search, size: 16),
               ),
-            ),
           ],
         ),
       ),
@@ -651,32 +716,47 @@ class _AppShellState extends ConsumerState<AppShell> {
 }
 
 class _MobileNav extends StatelessWidget {
-  const _MobileNav({required this.current, required this.onNavigate});
+  const _MobileNav({
+    required this.current,
+    required this.onNavigate,
+    required this.onOpenCreate,
+  });
 
   final AppPage current;
   final ValueChanged<AppPage> onNavigate;
+  final VoidCallback onOpenCreate;
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (page: AppPage.home, label: 'Home', icon: LucideIcons.house),
-      (page: AppPage.search, label: 'Search', icon: LucideIcons.search),
-      (page: AppPage.library, label: 'Library', icon: LucideIcons.library),
-      (page: AppPage.liked, label: 'Liked', icon: LucideIcons.heart),
-    ];
-
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          for (final item in items)
-            _NavTabItem(
-              icon: item.icon,
-              label: item.label,
-              active: current == item.page,
-              onTap: () => onNavigate(item.page),
-            ),
+          _NavTabItem(
+            icon: LucideIcons.house,
+            label: 'Home',
+            active: current == AppPage.home,
+            onTap: () => onNavigate(AppPage.home),
+          ),
+          _NavTabItem(
+            icon: LucideIcons.search,
+            label: 'Search',
+            active: current == AppPage.search,
+            onTap: () => onNavigate(AppPage.search),
+          ),
+          _NavTabItem(
+            icon: LucideIcons.library,
+            label: 'Library',
+            active: current == AppPage.library || current == AppPage.liked,
+            onTap: () => onNavigate(AppPage.library),
+          ),
+          _NavTabItem(
+            icon: LucideIcons.plus,
+            label: 'Create',
+            active: false,
+            onTap: onOpenCreate,
+          ),
         ],
       ),
     );
@@ -699,62 +779,77 @@ class _NavTabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final playful = context.playfulMotion;
     return BouncyTap(
       onTap: onTap,
       haptic: true,
-      child: AnimatedContainer(
-        duration: playful
-            ? const Duration(milliseconds: 240)
-            : Duration.zero,
-        curve: Curves.easeOutBack,
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-        decoration: BoxDecoration(
-          gradient: active
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    c.primary.withValues(alpha: 0.28),
-                    c.accent.withValues(alpha: 0.16),
-                  ],
-                )
-              : null,
-          borderRadius: BorderRadius.circular(18),
-          border: active
-              ? Border.all(
-                  color: c.primary.withValues(alpha: 0.55),
-                  width: 1.5,
-                )
-              : null,
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedSlide(
-              offset: active && playful
-                  ? const Offset(0, -0.12)
-                  : Offset.zero,
-              duration: playful
-                  ? const Duration(milliseconds: 260)
-                  : Duration.zero,
-              curve: Curves.elasticOut,
-              child: Icon(
-                icon,
-                size: 22,
-                color: active ? c.primary : c.mutedForeground,
-              ),
+            Icon(
+              icon,
+              size: 23,
+              color: active ? c.foreground : c.mutedForeground,
             ),
             const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: active ? c.primary : c.mutedForeground,
+                fontSize: 11,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? c.foreground : c.mutedForeground,
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreateActionRow extends StatelessWidget {
+  const _CreateActionRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: c.muted,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, size: 20, color: c.foreground),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 15.5,
+          fontWeight: FontWeight.w700,
+          color: c.foreground,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 12.5,
+          color: c.mutedForeground,
         ),
       ),
     );

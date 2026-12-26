@@ -160,65 +160,51 @@ class _ArtistDetailScreenState extends ConsumerState<ArtistDetailScreen> {
             ),
             children: [
               Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SongArtwork(
-                    url: artist.pictureUrl,
-                    width: 148,
-                    height: 148,
-                    borderRadius: 74,
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.48),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: SongArtwork(
+                        url: artist.pictureUrl,
+                        width: 164,
+                        height: 164,
+                        borderRadius: 82,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(
                     artist.name,
-                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.8,
                       color: c.foreground,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    _formatFans(artist.fans),
-                    style: TextStyle(fontSize: 13, color: c.mutedForeground),
-                  ),
-                  const SizedBox(height: 14),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      BouncyTap(
-                        haptic: true,
-                        onTap: _topTracks.isEmpty
-                            ? null
-                            : () => widget.onPlayTracks(
-                                  _topTracks.map((h) => h.toSong()).toList(),
-                                  shuffle: false,
-                                ),
-                        child: FilledButton.icon(
-                          onPressed: _topTracks.isEmpty
-                              ? null
-                              : () => widget.onPlayTracks(
-                                    _topTracks.map((h) => h.toSong()).toList(),
-                                    shuffle: false,
-                                  ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: c.primary,
-                            foregroundColor: c.primaryForeground,
-                            shape: const StadiumBorder(),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 11,
-                            ),
-                          ),
-                          icon: const Icon(LucideIcons.play, size: 16),
-                          label: const Text(
-                            'Play top',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                      Expanded(
+                        child: Text(
+                          _formatFans(artist.fans),
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: c.mutedForeground,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
                       BouncyTap(
                         haptic: true,
                         onTap: _topTracks.isEmpty
@@ -227,22 +213,53 @@ class _ArtistDetailScreenState extends ConsumerState<ArtistDetailScreen> {
                                   _topTracks.map((h) => h.toSong()).toList(),
                                   shuffle: true,
                                 ),
-                        child: OutlinedButton.icon(
+                        child: IconButton(
                           onPressed: _topTracks.isEmpty
                               ? null
                               : () => widget.onPlayTracks(
                                     _topTracks.map((h) => h.toSong()).toList(),
                                     shuffle: true,
                                   ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: c.foreground,
-                            side: BorderSide(
-                              color: c.border.withValues(alpha: 0.7),
-                            ),
-                            shape: const StadiumBorder(),
+                          tooltip: 'Shuffle artist',
+                          icon: Icon(
+                            LucideIcons.shuffle,
+                            size: 22,
+                            color: c.mutedForeground,
                           ),
-                          icon: const Icon(LucideIcons.shuffle, size: 15),
-                          label: const Text('Shuffle'),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      BouncyTap(
+                        haptic: true,
+                        onTap: _topTracks.isEmpty
+                            ? null
+                            : () => widget.onPlayTracks(
+                                  _topTracks.map((h) => h.toSong()).toList(),
+                                  shuffle: false,
+                                ),
+                        child: SizedBox(
+                          width: 52,
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: _topTracks.isEmpty
+                                ? null
+                                : () => widget.onPlayTracks(
+                                      _topTracks
+                                          .map((h) => h.toSong())
+                                          .toList(),
+                                      shuffle: false,
+                                    ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: c.primary,
+                              foregroundColor: c.primaryForeground,
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 30,
+                            ),
+                          ),
                         ),
                       ),
                     ],

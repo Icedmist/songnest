@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:songnest_mobile/core/theme/songnest_theme.dart';
+import 'package:songnest_mobile/features/widgets/widget_models.dart';
 import 'package:songnest_mobile/shared/widgets/playful_motion.dart';
 
 void main() {
-  test('all 5 SongnestPalettes produce distinct light and dark themes', () {
+  test('all SongnestPalettes produce distinct light and dark themes', () {
     final primaries = <Color>{};
     for (final p in SongnestPalette.values) {
       final dark = SongnestColors.forPalette(p, Brightness.dark);
@@ -13,6 +14,24 @@ void main() {
       primaries.add(dark.primary);
     }
     expect(primaries.length, SongnestPalette.values.length);
+  });
+
+  test('Noir is the default palette and keeps Pure Platinum primary with desaturated artwork wash', () {
+    expect(SongnestPalette.fromStorage(null), SongnestPalette.noir);
+    final noir = SongnestColors.forPalette(
+      SongnestPalette.noir,
+      Brightness.dark,
+      dynamicPrimary: const Color(0xFFFF3B30),
+    );
+    expect(noir.background, equals(const Color(0xFF050506)));
+    expect(noir.primary, equals(const Color(0xFFF5F5F7)));
+    expect(noir.artworkTint, isNotNull);
+    expect(HSLColor.fromColor(noir.artworkTint!).saturation, lessThanOrEqualTo(0.35));
+
+    final cfg = HomeWidgetConfig.fromJson(
+      const HomeWidgetConfig(theme: HomeWidgetTheme.noir).toJson(),
+    );
+    expect(cfg.theme, HomeWidgetTheme.noir);
   });
 
   test('dynamic artwork accent adjusts primary with readable contrast', () {

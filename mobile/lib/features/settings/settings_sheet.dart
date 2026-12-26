@@ -295,12 +295,20 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                                         ],
                                       ),
                                       shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: c.border.withValues(alpha: 0.7),
+                                        width: 1.0,
+                                      ),
                                     ),
                                     child: selected
-                                        ? const Icon(
+                                        ? Icon(
                                             LucideIcons.check,
                                             size: 13,
-                                            color: Colors.white,
+                                            color: p.swatchPrimary
+                                                        .computeLuminance() >
+                                                    0.5
+                                                ? Colors.black
+                                                : Colors.white,
                                           )
                                         : null,
                                   ),

@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
 /// Selectable visual color palettes for Songnest Android.
-/// Keeps the original monochrome `classic` theme alongside 4 fresh, vibrant
-/// palettes tuned for both Light and Dark modes.
+/// Defaults to Pure Platinum `noir` (Spotify-inspired obsidian monochrome with
+/// desaturated artwork washes), alongside classic & vibrant palettes.
 enum SongnestPalette {
+  noir(
+    storageKey: 'noir',
+    label: 'Noir',
+    swatchPrimary: Color(0xFF0A0A0D),
+    swatchAccent: Color(0xFFF5F5F7),
+  ),
   sunsetCoral(
     storageKey: 'sunset_coral',
     label: 'Sunset Coral',
@@ -51,12 +57,12 @@ enum SongnestPalette {
     for (final p in values) {
       if (p.storageKey == raw) return p;
     }
-    return SongnestPalette.sunsetCoral;
+    return SongnestPalette.noir;
   }
 }
 
-/// Songnest design tokens supporting Classic OKLCH monochrome + vibrant color
-/// palettes + optional dynamic artwork accenting + playful motion flag.
+/// Songnest design tokens supporting Pure Platinum Noir + Classic OKLCH +
+/// vibrant palettes + desaturated Noir artwork wash + playful motion flag.
 @immutable
 class SongnestColors extends ThemeExtension<SongnestColors> {
   const SongnestColors({
@@ -73,6 +79,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
     required this.destructiveForeground,
     required this.glassTint,
     required this.subtleFill,
+    this.artworkTint,
     this.playfulMotion = true,
   });
 
@@ -89,7 +96,43 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
   final Color destructiveForeground;
   final Color glassTint;
   final Color subtleFill;
+
+  /// Subtle desaturated cover-art wash for Noir hero headers & floating mini
+  /// player without overpowering Pure Platinum primary controls.
+  final Color? artworkTint;
   final bool playfulMotion;
+
+  static const SongnestColors noirDark = SongnestColors(
+    background: Color(0xFF050506),
+    card: Color(0xFF121215),
+    foreground: Color(0xFFF5F5F7),
+    muted: Color(0xFF1C1C21),
+    mutedForeground: Color(0xFFA1A1AA),
+    border: Color(0xFF282830),
+    primary: Color(0xFFF5F5F7),
+    primaryForeground: Color(0xFF070709),
+    accent: Color(0xFFD4D4DC),
+    destructive: Color(0xFFE5484D),
+    destructiveForeground: Color(0xFFFFFFFF),
+    glassTint: Color(0xE0050506),
+    subtleFill: Color(0x16FFFFFF),
+  );
+
+  static const SongnestColors noirLight = SongnestColors(
+    background: Color(0xFFF6F6F7),
+    card: Color(0xFFFFFFFF),
+    foreground: Color(0xFF0A0A0D),
+    muted: Color(0xFFEAEAEF),
+    mutedForeground: Color(0xFF63636E),
+    border: Color(0xFFD2D2DA),
+    primary: Color(0xFF0A0A0D),
+    primaryForeground: Color(0xFFF5F5F7),
+    accent: Color(0xFF3F3F46),
+    destructive: Color(0xFFD93829),
+    destructiveForeground: Color(0xFFFFFFFF),
+    glassTint: Color(0xE0F6F6F7),
+    subtleFill: Color(0x120A0A0D),
+  );
 
   static const SongnestColors light = SongnestColors(
     background: Color(0xFFFAF9F7),
@@ -149,6 +192,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
   }) {
     final isDark = brightness == Brightness.dark;
     SongnestColors base = switch (palette) {
+      SongnestPalette.noir => isDark ? (amoledMode ? amoled : noirDark) : noirLight,
       SongnestPalette.classic => isDark ? (amoledMode ? amoled : dark) : light,
       SongnestPalette.sunsetCoral => isDark
           ? const SongnestColors(
@@ -287,20 +331,38 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
     }
 
     if (dynamicPrimary != null) {
-      final adjusted = _ensureReadable(dynamicPrimary, isDark: isDark);
-      final onPrimary = adjusted.computeLuminance() > 0.45
-          ? const Color(0xFF141318)
-          : const Color(0xFFFFFFFF);
-      base = base.copyWith(
-        primary: adjusted,
-        primaryForeground: onPrimary,
-        accent: dynamicAccent != null
-            ? _ensureReadable(dynamicAccent, isDark: isDark)
-            : base.accent,
-      );
+      if (palette == SongnestPalette.noir) {
+        // Pure Platinum Noir keeps alabaster/ink controls crisp while adding
+        // a refined desaturated cover wash for hero surfaces & mini player.
+        base = base.copyWith(
+          artworkTint: _noirArtworkWash(dynamicPrimary, isDark: isDark),
+        );
+      } else {
+        final adjusted = _ensureReadable(dynamicPrimary, isDark: isDark);
+        final onPrimary = adjusted.computeLuminance() > 0.45
+            ? const Color(0xFF141318)
+            : const Color(0xFFFFFFFF);
+        base = base.copyWith(
+          primary: adjusted,
+          primaryForeground: onPrimary,
+          accent: dynamicAccent != null
+              ? _ensureReadable(dynamicAccent, isDark: isDark)
+              : base.accent,
+          artworkTint: _noirArtworkWash(dynamicPrimary, isDark: isDark),
+        );
+      }
     }
 
     return base.copyWith(playfulMotion: playfulMotion);
+  }
+
+  static Color _noirArtworkWash(Color c, {required bool isDark}) {
+    final hsl = HSLColor.fromColor(c);
+    final sat = (hsl.saturation * 0.42).clamp(0.08, 0.34);
+    final light = isDark
+        ? hsl.lightness.clamp(0.18, 0.32)
+        : hsl.lightness.clamp(0.72, 0.86);
+    return hsl.withSaturation(sat).withLightness(light).toColor();
   }
 
   static Color _ensureReadable(Color c, {required bool isDark}) {
@@ -327,6 +389,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
     Color? destructiveForeground,
     Color? glassTint,
     Color? subtleFill,
+    Color? artworkTint,
     bool? playfulMotion,
   }) {
     return SongnestColors(
@@ -344,6 +407,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
           destructiveForeground ?? this.destructiveForeground,
       glassTint: glassTint ?? this.glassTint,
       subtleFill: subtleFill ?? this.subtleFill,
+      artworkTint: artworkTint ?? this.artworkTint,
       playfulMotion: playfulMotion ?? this.playfulMotion,
     );
   }
@@ -367,6 +431,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
           Color.lerp(destructiveForeground, other.destructiveForeground, t)!,
       glassTint: Color.lerp(glassTint, other.glassTint, t)!,
       subtleFill: Color.lerp(subtleFill, other.subtleFill, t)!,
+      artworkTint: Color.lerp(artworkTint, other.artworkTint, t),
       playfulMotion: t < 0.5 ? playfulMotion : other.playfulMotion,
     );
   }
@@ -374,7 +439,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
 
 class SongnestTheme {
   static ThemeData light({
-    SongnestPalette palette = SongnestPalette.classic,
+    SongnestPalette palette = SongnestPalette.noir,
     Color? dynamicPrimary,
     Color? dynamicAccent,
     bool playfulMotion = true,
@@ -391,7 +456,7 @@ class SongnestTheme {
       );
 
   static ThemeData dark({
-    SongnestPalette palette = SongnestPalette.classic,
+    SongnestPalette palette = SongnestPalette.noir,
     Color? dynamicPrimary,
     Color? dynamicAccent,
     bool playfulMotion = true,

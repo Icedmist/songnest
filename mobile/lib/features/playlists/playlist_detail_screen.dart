@@ -301,120 +301,77 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
               widget.bottomInset,
             ),
             children: [
-              // Hero header
+              // Spotify-style Noir hero header + left-aligned metadata + circular Play bar
               Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (localPl != null)
-                    PlaylistMosaic(
-                      covers: localPl.covers,
-                      size: 164,
-                      borderRadius: 24,
-                    )
-                  else
-                    SongArtwork(
-                      url: heroCover,
-                      width: 164,
-                      height: 164,
-                      borderRadius: 24,
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.48),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: localPl != null
+                          ? PlaylistMosaic(
+                              covers: localPl.covers,
+                              size: 204,
+                              borderRadius: 10,
+                            )
+                          : SongArtwork(
+                              url: heroCover,
+                              width: 204,
+                              height: 204,
+                              borderRadius: 10,
+                            ),
                     ),
-                  const SizedBox(height: 14),
+                  ),
+                  const SizedBox(height: 18),
                   Text(
                     title,
-                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
                       color: c.foreground,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: c.mutedForeground),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: c.mutedForeground,
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
+                  const SizedBox(height: 12),
+                  Row(
                     children: [
-                      BouncyTap(
-                        haptic: true,
-                        onTap: _tracks.isEmpty
-                            ? null
-                            : () => widget.onPlayTracks(_tracks, shuffle: false),
-                        child: FilledButton.icon(
-                          onPressed: _tracks.isEmpty
-                              ? null
-                              : () =>
-                                  widget.onPlayTracks(_tracks, shuffle: false),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: c.primary,
-                            foregroundColor: c.primaryForeground,
-                            shape: const StadiumBorder(),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 11,
-                            ),
-                          ),
-                          icon: const Icon(LucideIcons.play, size: 16),
-                          label: const Text(
-                            'Play all',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ),
-                      BouncyTap(
-                        haptic: true,
-                        onTap: _tracks.isEmpty
-                            ? null
-                            : () => widget.onPlayTracks(_tracks, shuffle: true),
-                        child: OutlinedButton.icon(
-                          onPressed: _tracks.isEmpty
-                              ? null
-                              : () =>
-                                  widget.onPlayTracks(_tracks, shuffle: true),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: c.foreground,
-                            side: BorderSide(
-                              color: c.border.withValues(alpha: 0.7),
-                            ),
-                            shape: const StadiumBorder(),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 11,
-                            ),
-                          ),
-                          icon: const Icon(LucideIcons.shuffle, size: 15),
-                          label: const Text('Shuffle'),
-                        ),
-                      ),
                       if (_tracks.isNotEmpty)
-                        IconButton.outlined(
+                        IconButton(
                           onPressed: () =>
                               _downloadAll(localPl: localPl, curated: curated),
                           tooltip: allDownloaded
                               ? 'All tracks downloaded'
                               : 'Download all',
-                          style: IconButton.styleFrom(
-                            side: BorderSide(
-                              color: allDownloaded
-                                  ? c.primary.withValues(alpha: 0.7)
-                                  : c.border.withValues(alpha: 0.7),
-                            ),
-                          ),
                           icon: Icon(
                             allDownloaded
                                 ? LucideIcons.circleCheck
-                                : LucideIcons.download,
-                            size: 18,
-                            color: allDownloaded ? c.primary : c.foreground,
+                                : LucideIcons.arrowDownCircle,
+                            size: 22,
+                            color: allDownloaded
+                                ? c.primary
+                                : c.mutedForeground,
                           ),
                         ),
                       if (curated != null && _tracks.isNotEmpty)
-                        IconButton.outlined(
+                        IconButton(
                           onPressed: _savingCurated
                               ? null
                               : () async {
@@ -427,33 +384,23 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                                   }
                                 },
                           tooltip: 'Save to Your Playlists',
-                          style: IconButton.styleFrom(
-                            side: BorderSide(
-                              color: c.border.withValues(alpha: 0.7),
-                            ),
-                          ),
                           icon: Icon(
                             LucideIcons.bookmarkPlus,
-                            size: 18,
-                            color: c.primary,
+                            size: 21,
+                            color: c.mutedForeground,
                           ),
                         ),
                       if (localPl != null) ...[
-                        IconButton.outlined(
+                        IconButton(
                           onPressed: () => _renameLocal(localPl),
                           tooltip: 'Rename playlist',
-                          style: IconButton.styleFrom(
-                            side: BorderSide(
-                              color: c.border.withValues(alpha: 0.7),
-                            ),
-                          ),
                           icon: Icon(
                             LucideIcons.pencil,
-                            size: 17,
-                            color: c.foreground,
+                            size: 19,
+                            color: c.mutedForeground,
                           ),
                         ),
-                        IconButton.outlined(
+                        IconButton(
                           onPressed: () async {
                             await ref
                                 .read(playlistsProvider.notifier)
@@ -463,18 +410,63 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                             }
                           },
                           tooltip: 'Delete playlist',
-                          style: IconButton.styleFrom(
-                            side: BorderSide(
-                              color: c.destructive.withValues(alpha: 0.6),
-                            ),
-                          ),
                           icon: Icon(
                             LucideIcons.trash2,
-                            size: 17,
+                            size: 19,
                             color: c.destructive,
                           ),
                         ),
                       ],
+                      const Spacer(),
+                      BouncyTap(
+                        haptic: true,
+                        onTap: _tracks.isEmpty
+                            ? null
+                            : () =>
+                                widget.onPlayTracks(_tracks, shuffle: true),
+                        child: IconButton(
+                          onPressed: _tracks.isEmpty
+                              ? null
+                              : () =>
+                                  widget.onPlayTracks(_tracks, shuffle: true),
+                          tooltip: 'Shuffle',
+                          icon: Icon(
+                            LucideIcons.shuffle,
+                            size: 22,
+                            color: c.mutedForeground,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      BouncyTap(
+                        haptic: true,
+                        onTap: _tracks.isEmpty
+                            ? null
+                            : () =>
+                                widget.onPlayTracks(_tracks, shuffle: false),
+                        child: SizedBox(
+                          width: 52,
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: _tracks.isEmpty
+                                ? null
+                                : () => widget.onPlayTracks(
+                                      _tracks,
+                                      shuffle: false,
+                                    ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: c.primary,
+                              foregroundColor: c.primaryForeground,
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 30,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],

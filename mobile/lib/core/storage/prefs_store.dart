@@ -81,8 +81,9 @@ class PrefsStore {
     final raw = _prefs.getString(_themeKey);
     return switch (raw) {
       'light' => ThemeMode.light,
+      'system' => ThemeMode.system,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      _ => ThemeMode.dark,
     };
   }
 

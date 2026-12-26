@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -92,60 +94,187 @@ class SearchScreen extends ConsumerWidget {
           ),
         );
       } else if (search.query.trim().isEmpty) {
+        const browseCategories = [
+          ('Afrobeats', 'afrobeats', LucideIcons.flame, Color(0xFF23202A)),
+          ('Hip-Hop', 'hip hop', LucideIcons.mic2, Color(0xFF1F2429)),
+          ('Pop Hits', 'pop hits', LucideIcons.sparkles, Color(0xFF262129)),
+          ('R&B & Soul', 'r&b soul', LucideIcons.heart, Color(0xFF281F24)),
+          ('Electronic', 'electronic dance', LucideIcons.radio, Color(0xFF1C252A)),
+          ('Chill & Lo-Fi', 'lofi chill', LucideIcons.moon, Color(0xFF1E222B)),
+          ('Rock & Alt', 'rock indie', LucideIcons.guitar, Color(0xFF282220)),
+          ('Workout', 'workout energy', LucideIcons.zap, Color(0xFF242428)),
+        ];
+
         body = ListView(
-          padding: EdgeInsets.fromLTRB(16, topInset, 16, bottomInset),
+          padding: EdgeInsets.fromLTRB(14, topInset, 14, bottomInset),
           children: [
             if (search.history.isNotEmpty) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'RECENT SEARCHES',
+                    'Recent searches',
                     style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2.2,
-                      color: c.mutedForeground,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      color: c.foreground,
                     ),
                   ),
                   TextButton(
                     onPressed: searchCtrl.clearHistory,
                     child: Text(
-                      'Clear',
-                      style: TextStyle(fontSize: 12.5, color: c.primary),
+                      'Clear all',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: c.mutedForeground,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final q in search.history)
-                    InputChip(
-                      label: Text(q),
-                      labelStyle: TextStyle(fontSize: 13, color: c.foreground),
-                      backgroundColor: c.card,
-                      side: BorderSide(color: c.border.withValues(alpha: 0.5)),
-                      shape: const StadiumBorder(),
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        searchCtrl.runSearch(q);
-                      },
-                      onDeleted: () => searchCtrl.removeHistory(q),
-                      deleteIconColor: c.mutedForeground,
+              const SizedBox(height: 4),
+              for (final q in search.history)
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c.muted,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                ],
-              ),
-              const SizedBox(height: 24),
+                    child: Icon(
+                      LucideIcons.clock,
+                      size: 17,
+                      color: c.mutedForeground,
+                    ),
+                  ),
+                  title: Text(
+                    q,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.foreground,
+                    ),
+                  ),
+                  trailing: IconButton(
+                    onPressed: () => searchCtrl.removeHistory(q),
+                    tooltip: 'Remove search',
+                    icon: Icon(
+                      LucideIcons.x,
+                      size: 16,
+                      color: c.mutedForeground,
+                    ),
+                  ),
+                  onTap: () {
+                    FocusScope.of(context).unfocus();
+                    searchCtrl.runSearch(q);
+                  },
+                ),
+              const SizedBox(height: 20),
             ],
-            const EmptyState(
-              icon: LucideIcons.search,
-              buddyMood: VinylBuddyMood.searching,
-              variant: EmptyStateVariant.inline,
-              title: 'Search songs, albums, artists & playlists',
-              body: 'Type anything above to explore the full catalog.',
+            Text(
+              'Browse all',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                color: c.foreground,
+              ),
+            ),
+            const SizedBox(height: 12),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: browseCategories.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.72,
+              ),
+              itemBuilder: (context, idx) {
+                final cat = browseCategories[idx];
+                final isDark = Theme.of(context).brightness == Brightness.dark;
+                final tileBg = isDark
+                    ? cat.$4
+                    : Color.alphaBlend(
+                        c.muted.withValues(alpha: 0.72),
+                        c.card,
+                      );
+                return BouncyTap(
+                  haptic: true,
+                  onTap: () {
+                    FocusScope.of(context).unfocus();
+                    searchCtrl.runSearch(cat.$2);
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            tileBg,
+                            c.card,
+                          ],
+                        ),
+                        border: Border.all(
+                          color: c.border.withValues(alpha: 0.55),
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Stack(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 12, 44, 10),
+                            child: Text(
+                              cat.$1,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                                color: c.foreground,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: -8,
+                            bottom: -8,
+                            child: Transform.rotate(
+                              angle: 22 * math.pi / 180,
+                              child: Container(
+                                width: 58,
+                                height: 58,
+                                decoration: BoxDecoration(
+                                  color: c.primary.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: c.primary.withValues(alpha: 0.25),
+                                  ),
+                                ),
+                                child: Icon(
+                                  cat.$3,
+                                  size: 24,
+                                  color: c.primary.withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         );

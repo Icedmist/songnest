@@ -368,7 +368,7 @@ class _SongCardState extends State<SongCard>
             ),
           ),
 
-        // Foreground draggable song card
+        // Foreground draggable Spotify-style Noir song row
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onHorizontalDragStart: _onDragStart,
@@ -380,73 +380,58 @@ class _SongCardState extends State<SongCard>
             offset: Offset(_dragX, 0),
             child: Container(
               decoration: BoxDecoration(
-                gradient: widget.active
-                    ? LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          c.primary.withValues(alpha: 0.20),
-                          c.accent.withValues(alpha: 0.12),
-                        ],
+                color: widget.active
+                    ? c.muted.withValues(alpha: 0.92)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                border: widget.active
+                    ? Border.all(
+                        color: c.primary.withValues(alpha: 0.28),
+                        width: 1.0,
                       )
                     : null,
-                color: widget.active ? null : c.card.withValues(alpha: 0.88),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: widget.active
-                      ? c.primary.withValues(alpha: 0.85)
-                      : c.border.withValues(alpha: 0.65),
-                  width: widget.active ? 1.8 : 1.4,
-                ),
               ),
               child: Material(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(10),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(10),
+                  splashColor: c.subtleFill,
+                  highlightColor: c.subtleFill,
                   onTap: () {
                     if (!_tapBlocked) widget.onPlay();
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 11,
+                      horizontal: 8,
+                      vertical: 8,
                     ),
                     child: Row(
                       children: [
-                        // Artwork + EqChip / Resolving overlay
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(
-                              color: widget.active
-                                  ? c.primary.withValues(alpha: 0.8)
-                                  : c.border.withValues(alpha: 0.55),
-                              width: 1.5,
-                            ),
-                          ),
+                        // Crisp Spotify-proportion square cover + EqChip / Resolving
+                        SizedBox(
+                          width: 52,
+                          height: 52,
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(13.5),
+                            borderRadius: BorderRadius.circular(6),
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
                                 SongArtwork(
                                   url: widget.song.coverUrl,
-                                  width: 56,
-                                  height: 56,
-                                  borderRadius: 13.5,
+                                  width: 52,
+                                  height: 52,
+                                  borderRadius: 6,
                                 ),
                                 if (widget.resolving)
                                   ColoredBox(
                                     color: c.background.withValues(alpha: 0.65),
                                     child: Center(
                                       child: SizedBox(
-                                        width: 22,
-                                        height: 22,
+                                        width: 20,
+                                        height: 20,
                                         child: CircularProgressIndicator(
-                                          strokeWidth: 2.5,
+                                          strokeWidth: 2.2,
                                           color: c.primary,
                                         ),
                                       ),
@@ -458,7 +443,7 @@ class _SongCardState extends State<SongCard>
                             ),
                           ),
                         ),
-                        const SizedBox(width: 13),
+                        const SizedBox(width: 12),
 
                         // Title, artist · album, duration
                         Expanded(
@@ -471,48 +456,78 @@ class _SongCardState extends State<SongCard>
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 15.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: widget.active
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
                                   letterSpacing: -0.2,
-                                  color: c.foreground,
+                                  color: widget.active
+                                      ? c.primary
+                                      : c.foreground,
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
-                                '${widget.song.artist} · ${widget.song.album}${widget.localOnly ? ' · local only' : ''}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: c.mutedForeground,
-                                ),
+                              Row(
+                                children: [
+                                  if (widget.downloaded &&
+                                      widget.dl != DlState.working &&
+                                      widget.dl != DlState.queued)
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 5),
+                                      child: Container(
+                                        width: 14,
+                                        height: 14,
+                                        decoration: BoxDecoration(
+                                          color: c.primary,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          LucideIcons.arrowDown,
+                                          size: 9.5,
+                                          color: c.primaryForeground,
+                                        ),
+                                      ),
+                                    ),
+                                  Expanded(
+                                    child: Text(
+                                      '${widget.song.artist} · ${widget.song.album}${widget.localOnly ? ' · local only' : ''}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w400,
+                                        color: c.mutedForeground,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
                                 formatTime(widget.song.duration),
                                 style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.6,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 0.6,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
-                                  color: c.mutedForeground,
+                                  color: c.mutedForeground
+                                      .withValues(alpha: 0.78),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 4),
 
                       // Status indicators
                       if (widget.liked)
                         Padding(
-                          padding: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsets.only(right: 4),
                           child: Icon(
                             Icons.favorite_rounded,
                             size: 16,
-                            color: c.foreground,
+                            color: c.primary,
                           ),
                         ),
                       if (widget.dl == DlState.working)
@@ -526,7 +541,7 @@ class _SongCardState extends State<SongCard>
                                 progress: widget.dlProgress / 100.0,
                                 trackColor:
                                     c.foreground.withValues(alpha: 0.16),
-                                fillColor: c.foreground,
+                                fillColor: c.primary,
                               ),
                             ),
                           ),
@@ -539,7 +554,7 @@ class _SongCardState extends State<SongCard>
                             children: [
                               Icon(
                                 LucideIcons.clock,
-                                size: 14,
+                                size: 13,
                                 color: c.mutedForeground,
                               ),
                               const SizedBox(width: 3),
@@ -551,17 +566,6 @@ class _SongCardState extends State<SongCard>
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      if (widget.downloaded &&
-                          widget.dl != DlState.working &&
-                          widget.dl != DlState.queued)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: Icon(
-                            LucideIcons.check,
-                            size: 16,
-                            color: c.foreground,
                           ),
                         ),
                       if (widget.dl == DlState.error)
@@ -581,7 +585,7 @@ class _SongCardState extends State<SongCard>
                         visualDensity: VisualDensity.compact,
                         icon: Icon(
                           LucideIcons.ellipsisVertical,
-                          size: 19,
+                          size: 18,
                           color: c.mutedForeground,
                         ),
                       ),
