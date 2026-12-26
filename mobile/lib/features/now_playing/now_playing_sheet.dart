@@ -16,6 +16,7 @@ import '../../shared/widgets/song_artwork.dart';
 import '../../shared/widgets/song_card.dart';
 import '../library/download_queue_controller.dart';
 import '../library/music_data_controller.dart';
+import '../lyrics/lyrics_panel.dart';
 import '../player/player_controller.dart';
 import '../playlists/add_to_playlist_sheet.dart';
 import 'queue_list.dart';
@@ -741,22 +742,21 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
 
                                 if (!full && widget.lyricsBuilder != null) ...[
                                   const SizedBox(height: 14),
-                                  Container(
+                                  AnimatedContainer(
+                                    duration: context.reduceMotion
+                                        ? Duration.zero
+                                        : const Duration(milliseconds: 300),
                                     padding: const EdgeInsets.fromLTRB(
+                                      18,
                                       16,
-                                      14,
-                                      14,
+                                      16,
                                       16,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: c.artworkTint != null
-                                          ? Color.lerp(
-                                              c.artworkTint!,
-                                              const Color(0xFF1F2D3D),
-                                              0.32,
-                                            )!
-                                          : const Color(0xFF2D4663),
-                                      borderRadius: BorderRadius.circular(14),
+                                      color: spotifyLyricsSurfaceColor(
+                                        c.artworkTint,
+                                      ),
+                                      borderRadius: BorderRadius.circular(18),
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
@@ -771,42 +771,35 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               style: TextStyle(
                                                 fontSize: 16.5,
                                                 fontWeight: FontWeight.w800,
+                                                letterSpacing: -0.2,
                                                 color: Colors.white,
                                               ),
                                             ),
-                                            TextButton.icon(
-                                              onPressed:
-                                                  navCtrl.openFullScreenLyrics,
-                                              style: TextButton.styleFrom(
-                                                backgroundColor: Colors.black
-                                                    .withValues(alpha: 0.34),
-                                                foregroundColor: Colors.white,
-                                                shape: const StadiumBorder(),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 12,
-                                                  vertical: 5,
+                                            Material(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.28),
+                                              shape: const CircleBorder(),
+                                              clipBehavior: Clip.antiAlias,
+                                              child: IconButton(
+                                                onPressed:
+                                                    navCtrl.openFullScreenLyrics,
+                                                tooltip: 'Expand lyrics',
+                                                constraints:
+                                                    const BoxConstraints(
+                                                  minWidth: 34,
+                                                  minHeight: 34,
                                                 ),
-                                                minimumSize: Size.zero,
-                                                tapTargetSize:
-                                                    MaterialTapTargetSize
-                                                        .shrinkWrap,
-                                              ),
-                                              icon: const Icon(
-                                                Icons.open_in_full_rounded,
-                                                size: 15,
-                                              ),
-                                              label: const Text(
-                                                'Expand',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
+                                                padding: EdgeInsets.zero,
+                                                icon: const Icon(
+                                                  Icons.open_in_full_rounded,
+                                                  size: 16,
+                                                  color: Colors.white,
                                                 ),
                                               ),
                                             ),
                                           ],
                                         ),
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 6),
                                         widget.lyricsBuilder!(track),
                                       ],
                                     ),

@@ -356,8 +356,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onClose: navCtrl.closeNowPlaying,
                 lyricsBuilder: (track) => LyricsPanel(
                   track: track,
-                  large: true,
-                  edgeFade: false,
+                  large: false,
+                  onColoredSurface: true,
+                  edgeFade: true,
                   maxHeight: 288,
                 ),
               ),
