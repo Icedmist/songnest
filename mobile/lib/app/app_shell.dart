@@ -29,6 +29,7 @@ import '../features/settings/settings_sheet.dart';
 import '../features/share/share_card_sheet.dart';
 import '../features/updates/app_update_controller.dart';
 import '../features/updates/updates_screen.dart';
+import '../features/updates/updates_service.dart';
 import '../features/widgets/widget_studio_screen.dart';
 import '../shared/widgets/glass_container.dart';
 import 'navigation_controller.dart';
@@ -147,7 +148,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           showInAppUpdateDialog(
             context,
             release: next.latestRelease!,
-            currentVersion: next.currentVersion ?? '0.7.0',
+            currentVersion: next.currentVersion ?? kFallbackVersion,
             onSkipVersion: () => ref
                 .read(appUpdateProvider.notifier)
                 .skipVersion(next.latestRelease!.tagName),
