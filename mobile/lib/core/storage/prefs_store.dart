@@ -77,6 +77,7 @@ class PrefsStore {
   static const _volumeKey = 'songnest-volume';
   static const _mutedKey = 'songnest-muted-v2';
   static const _updateCacheKey = 'songnest-update-check-v1';
+  static const _dismissedUpdateTagKey = 'songnest-dismissed-update-tag-v1';
   static const _homeWidgetConfigKey = 'songnest-home-widget-config-v1';
 
   // --- Theme ---
@@ -266,6 +267,16 @@ class PrefsStore {
 
   Future<void> setUpdateCacheJson(String raw) =>
       _prefs.setString(_updateCacheKey, raw);
+
+  String? getDismissedUpdateTag() => _prefs.getString(_dismissedUpdateTagKey);
+
+  Future<void> setDismissedUpdateTag(String? tag) async {
+    if (tag == null || tag.trim().isEmpty) {
+      await _prefs.remove(_dismissedUpdateTagKey);
+    } else {
+      await _prefs.setString(_dismissedUpdateTagKey, tag.trim());
+    }
+  }
 
   // --- Home Screen Widget Customization ---
 

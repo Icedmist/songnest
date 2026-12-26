@@ -27,6 +27,7 @@ import '../features/search/search_controller.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/settings_sheet.dart';
 import '../features/share/share_card_sheet.dart';
+import '../features/updates/app_update_controller.dart';
 import '../features/updates/updates_screen.dart';
 import '../features/widgets/widget_studio_screen.dart';
 import '../shared/widgets/glass_container.dart';
@@ -133,6 +134,28 @@ class _AppShellState extends ConsumerState<AppShell> {
     final searchState = ref.watch(searchControllerProvider);
     final health = ref.watch(serverHealthProvider);
     final c = context.colors;
+
+    // Automatically prompt user once per session when a newer GitHub Release ships.
+    ref.listen<AppUpdateState>(appUpdateProvider, (_, next) {
+      if (next.shouldPrompt &&
+          !nav.onboardingOpen &&
+          !nav.settingsOpen &&
+          mounted) {
+        ref.read(appUpdateProvider.notifier).markPromptShown();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          showInAppUpdateDialog(
+            context,
+            release: next.latestRelease!,
+            currentVersion: next.currentVersion ?? '0.7.0',
+            onSkipVersion: () => ref
+                .read(appUpdateProvider.notifier)
+                .skipVersion(next.latestRelease!.tagName),
+            onOpenUpdatesPage: () => navCtrl.go(AppPage.update),
+          );
+        });
+      }
+    });
     final topPad = MediaQuery.paddingOf(context).top;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     final reduceMotion = context.reduceMotion;

@@ -15,6 +15,7 @@ import 'package:songnest_mobile/core/api/music_api_client.dart';
 import 'package:songnest_mobile/core/local/local_database.dart';
 import 'package:songnest_mobile/core/local/universal_playlist_importer.dart';
 import 'package:songnest_mobile/core/models/music_models.dart';
+import 'package:songnest_mobile/core/native/android_installer_channel.dart';
 import 'package:songnest_mobile/core/storage/prefs_store.dart';
 import 'package:songnest_mobile/core/theme/songnest_theme.dart';
 import 'package:songnest_mobile/features/account/songnest_backup_service.dart';
@@ -24,6 +25,8 @@ import 'package:songnest_mobile/features/onboarding/onboarding_screen.dart';
 import 'package:songnest_mobile/features/player/audio_engine.dart';
 import 'package:songnest_mobile/features/player/player_controller.dart';
 import 'package:songnest_mobile/features/share/share_card_sheet.dart';
+import 'package:songnest_mobile/features/updates/app_update_controller.dart';
+import 'package:songnest_mobile/features/updates/updates_service.dart';
 
 void main() {
   setUpAll(() {
@@ -372,6 +375,38 @@ void main() {
       expect(find.text('Shared via Songnest'), findsOneWidget);
       expect(find.text('Share PNG'), findsOneWidget);
       expect(find.text('Save PNG'), findsOneWidget);
+    });
+
+    test('AppUpdateState prompts only for unskipped newer releases and InstallOutcome tracks progress', () {
+      const rel = AppRelease(
+        tagName: 'v0.8.0',
+        prerelease: false,
+        htmlUrl: 'https://github.com/Icedmist/songnest/releases/tag/v0.8.0',
+        assets: [
+          ReleaseAsset(
+            name: 'Songnest-0.8.0-arm64.apk',
+            downloadUrl: 'https://example.com/arm64.apk',
+            size: 24000000,
+          ),
+        ],
+      );
+      const state = AppUpdateState(
+        currentVersion: '0.7.0',
+        latestRelease: rel,
+        hasUpdate: true,
+      );
+      expect(state.shouldPrompt, isTrue);
+      expect(state.copyWith(skippedTag: 'v0.8.0').shouldPrompt, isFalse);
+      expect(state.copyWith(promptShownThisSession: true).shouldPrompt, isFalse);
+
+      const downloading = InstallOutcome(
+        status: 'downloading',
+        progress: 0.45,
+        receivedBytes: 10800000,
+        totalBytes: 24000000,
+      );
+      expect(downloading.isInProgress, isTrue);
+      expect(downloading.progress, 0.45);
     });
   });
 }

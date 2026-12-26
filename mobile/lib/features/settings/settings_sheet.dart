@@ -11,6 +11,7 @@ import '../../core/theme/songnest_theme.dart';
 import '../../shared/widgets/playful_motion.dart';
 import '../account/user_profile.dart';
 import '../player/player_controller.dart';
+import '../updates/app_update_controller.dart';
 import '../widgets/home_widget_controller.dart';
 import '../widgets/widget_models.dart';
 
@@ -128,6 +129,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
     final selectedFont = ref.watch(fontFamilyProvider);
     final hideLyricsSync = ref.watch(hideLyricsSyncControlsProvider);
     final profile = ref.watch(userProfileProvider);
+    final appUpdate = ref.watch(appUpdateProvider);
     final dynamicAccent = ref.watch(dynamicArtworkAccentProvider);
     final playfulMotion = ref.watch(playfulMotionProvider);
     final autoplayRadio = ref.watch(autoplayRadioProvider);
@@ -822,7 +824,10 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 const SizedBox(height: 10),
                 _SettingsTile(
                   icon: LucideIcons.arrowDownToLine,
-                  label: 'App updates',
+                  label: appUpdate.hasUpdate && appUpdate.latestRelease != null
+                      ? 'App updates · ${appUpdate.latestRelease!.tagName} available'
+                      : 'App updates',
+                  badgeText: appUpdate.hasUpdate ? 'NEW' : null,
                   onTap: () {
                     widget.onOpenUpdates();
                     widget.onClose();
@@ -1140,11 +1145,13 @@ class _SettingsTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.badgeText,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final String? badgeText;
 
   @override
   Widget build(BuildContext context) {
@@ -1166,11 +1173,30 @@ class _SettingsTile extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w400,
-                    color: c.mutedForeground,
+                    fontWeight: badgeText != null ? FontWeight.w700 : FontWeight.w400,
+                    color: badgeText != null ? c.foreground : c.mutedForeground,
                   ),
                 ),
               ),
+              if (badgeText != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.primary,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badgeText!,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      color: c.primaryForeground,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

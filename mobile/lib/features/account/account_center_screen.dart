@@ -764,11 +764,12 @@ class _AccountCenterScreenState extends ConsumerState<AccountCenterScreen> {
         const SizedBox(height: 14),
 
         // Quick links: Guide & Replay Onboarding
-        Container(
-          decoration: BoxDecoration(
-            color: c.card,
+        Material(
+          color: c.card,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: c.border.withValues(alpha: 0.65)),
+            side: BorderSide(color: c.border.withValues(alpha: 0.65)),
           ),
           child: Column(
             children: [
