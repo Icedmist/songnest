@@ -136,54 +136,57 @@ class SearchScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               for (final q in search.history)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  decoration: BoxDecoration(
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Material(
                     color: c.card,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: c.border.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: const EdgeInsets.only(left: 10, right: 4),
-                    leading: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: c.muted,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        LucideIcons.clock,
-                        size: 17,
-                        color: c.accent,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(
+                        color: c.border.withValues(alpha: 0.5),
                       ),
                     ),
-                    title: Text(
-                      q,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: c.foreground,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.only(left: 10, right: 4),
+                      leading: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: c.muted,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          LucideIcons.clock,
+                          size: 17,
+                          color: c.accent,
+                        ),
                       ),
-                    ),
-                    trailing: IconButton(
-                      onPressed: () => searchCtrl.removeHistory(q),
-                      tooltip: 'Remove search',
-                      icon: Icon(
-                        LucideIcons.x,
-                        size: 16,
-                        color: c.mutedForeground,
+                      title: Text(
+                        q,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: c.foreground,
+                        ),
                       ),
+                      trailing: IconButton(
+                        onPressed: () => searchCtrl.removeHistory(q),
+                        tooltip: 'Remove search',
+                        icon: Icon(
+                          LucideIcons.x,
+                          size: 16,
+                          color: c.mutedForeground,
+                        ),
+                      ),
+                      onTap: () {
+                        FocusScope.of(context).unfocus();
+                        searchCtrl.runSearch(q);
+                      },
                     ),
-                    onTap: () {
-                      FocusScope.of(context).unfocus();
-                      searchCtrl.runSearch(q);
-                    },
                   ),
                 ),
               const SizedBox(height: 18),
