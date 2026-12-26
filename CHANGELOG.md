@@ -3,6 +3,31 @@
 Songnest is a cross-platform music library and player built in Rust.
 Releases are cut from tags like `v0.2.0`.
 
+## v0.8.0 — 2026-12-26
+
+Major mobile release introducing a Spotify-inspired Noir UI/UX, multi-platform playlist auto-pull (YouTube Music, Spotify, Deezer, Apple Music, SoundCloud), a branded PNG Share Studio with Songnest logo & watermark, a zero-login local Account Center with portable `.songnest` reinstall backups, 12 color palettes, 7 bundled offline fonts, redesigned editorial onboarding, persistent release signing, and live-progress automatic in-app updates.
+
+### Features
+
+- **Spotify Noir Mobile UI & Floating Navigation (`mobile/`):** Redesign the mobile app around pure `#000000` obsidian surfaces, `#1ED760` accents, solid bold icons, official Songnest logo marks, a frosted floating rounded navigation pill with full AMOLED contrast, and Spotify-style solid artwork-colored synced lyrics with a sleek translucent sync/re-match pill. by @Icedmist in #37
+- **Multi-Platform Auto-Pull Playlist Importer & 1-Tap Sync (`mobile/`):** Auto-detect and pull public playlists from **YouTube Music**, **YouTube**, **Spotify**, **Deezer**, **Apple Music**, **SoundCloud**, and CSV/text (up to 5,000 tracks), and store source URLs in SQLite so imported playlists can pull newly added tracks in one tap. by @Icedmist in #37
+- **Branded PNG Share Studio (`mobile/`):** Export and share high-DPI (`3x`) PNG cards for **Lyrics** (Spotify-style multi-line picker), **Playlists** (2×2 mosaic + top tracks + tracklist copy), and **User Profiles** (stats + recent rotation), all stamped with the Songnest logo and *Shared via Songnest* watermark. by @Icedmist in #37
+- **Local Account Center & Portable `.songnest` Reinstall Backups (`mobile/`):** Add a zero-login local profile (display name, handle, bio, avatar) and a SHA-256-verified `.songnest` backup export/restore flow that auto-recognizes and seeds your name, playlists, liked songs, play history, lyrics offsets, and theme/font settings onto a freshly reinstalled device. by @Icedmist in #37
+- **12 Color Palettes, 7 Offline Custom Fonts & Lyrics Timing Toggle (`mobile/`):** Expand theme customization with 6 new palettes (*Midnight Indigo, Crimson Velvet, Gold Noir, Oceanic Teal, Cyber Violet, Rose Quartz*), 7 bundled offline fonts (*Default, Jakarta, Grotesk, Outfit, Mono, Dot Matrix, Pixel*), and a Settings switch to hide the `±100ms` lyrics timing bar. by @Icedmist in #37
+- **Editorial Onboarding & App Guide (`mobile/`):** Add a 4-step first-launch welcome flow (including a returning-user `.songnest` backup restore shortcut and live theme/font preview studio) plus a re-openable App Guide in Settings and Account Center. by @Icedmist in #37
+- **Live-Progress Automatic In-App Updates & Persistent Release Signing (`mobile/`):** Add automatic startup update checks with a Spotify-Noir update prompt, real-time APK download progress (`MB` + `%`) streamed from Android's `PackageInstaller.Session` bridge, and local `key.properties` + CI release keystore signing for seamless in-place updates. by @Icedmist in #37
+
+### Improvements
+
+- **Linux Desktop UI Preview Target (`mobile/`):** Add a Linux desktop runner (`sqflite_common_ffi` + ticking preview audio engine + Android-only widget channel guard) for rapid local UI iteration. by @Icedmist in #37
+
+### Fixes
+
+- **AMOLED Navigation & Settings Layout (`mobile/`):** Preserve Noir's `#1ED760` primary in AMOLED mode so navigation icons stay crisp and legible across Dark, Light, and AMOLED themes, and fix theme-switcher and Home action button layout overflows. by @Icedmist in #37
+
+**Full Changelog**: https://github.com/Icedmist/songnest/compare/v0.7.0...v0.8.0
+
+
 ## v0.7.0 — 2026-12-25
 
 Major cross-platform release bringing customizable Android home screen widgets with Widget Studio, a True Black AMOLED theme, reliable real-time lyrics matching & sync, >100-track Spotify playlist imports (up to 5,000 tracks), bolder mobile UI styling, revamped navigation, and desktop release build fixes.
