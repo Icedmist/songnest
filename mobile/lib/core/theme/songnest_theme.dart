@@ -192,7 +192,7 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
   }) {
     final isDark = brightness == Brightness.dark;
     SongnestColors base = switch (palette) {
-      SongnestPalette.noir => isDark ? (amoledMode ? amoled : noirDark) : noirLight,
+      SongnestPalette.noir => isDark ? noirDark : noirLight,
       SongnestPalette.classic => isDark ? (amoledMode ? amoled : dark) : light,
       SongnestPalette.sunsetCoral => isDark
           ? const SongnestColors(

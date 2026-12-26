@@ -386,15 +386,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     foregroundColor: c.foreground,
                     side: BorderSide(color: c.border),
                     shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                   ),
                   icon: Icon(
                     Icons.add_circle_rounded,
-                    size: 19,
+                    size: 18,
                     color: c.primary,
                   ),
                   label: const Text(
                     'New Playlist',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 13,
@@ -414,15 +419,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     foregroundColor: c.foreground,
                     side: BorderSide(color: c.primary.withValues(alpha: 0.6)),
                     shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                   ),
                   icon: Icon(
                     Icons.link_rounded,
-                    size: 19,
+                    size: 18,
                     color: c.primary,
                   ),
                   label: const Text(
                     'Import Spotify',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 13,

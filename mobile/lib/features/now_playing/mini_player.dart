@@ -45,7 +45,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
         : const Color(0xFF282828);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 2),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onOpen,
@@ -69,7 +69,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
         child: Transform.translate(
           offset: Offset(_dragX, 0),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(16),
             child: Container(
               color: cardTint,
               child: Column(

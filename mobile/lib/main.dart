@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'app/app_shell.dart';
 import 'app/providers.dart';
+import 'core/models/music_models.dart';
 import 'core/storage/prefs_store.dart';
 import 'core/theme/songnest_theme.dart';
 import 'features/library/music_data_controller.dart';
@@ -24,14 +28,23 @@ Future<void> main() async {
     ),
   );
 
+  if (!kIsWeb && (Platform.isLinux || Platform.isWindows)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+
   final sharedPrefs = await SharedPreferences.getInstance();
   final prefsStore = PrefsStore(sharedPrefs);
 
   AudioEngine audioEngine;
-  try {
-    audioEngine = await SongnestAudioHandler.init();
-  } catch (_) {
-    audioEngine = DirectJustAudioEngine();
+  if (!kIsWeb && Platform.isLinux) {
+    audioEngine = _LinuxPreviewAudioEngine();
+  } else {
+    try {
+      audioEngine = await SongnestAudioHandler.init();
+    } catch (_) {
+      audioEngine = DirectJustAudioEngine();
+    }
   }
 
   runApp(
@@ -122,5 +135,59 @@ class _SongnestAppState extends ConsumerState<SongnestApp>
       themeMode: themeMode,
       home: const AppShell(),
     );
+  }
+}
+
+/// Lightweight ticking audio engine for Linux desktop UI preview (where
+/// mobile-only `just_audio` / `audio_service` plugins are unavailable).
+class _LinuxPreviewAudioEngine extends FakeAudioEngine {
+  Timer? _ticker;
+
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (!isPlaying) return;
+      final next = position + const Duration(milliseconds: 250);
+      if (duration > Duration.zero && next >= duration) {
+        setFakePosition(duration);
+        pause();
+        emitCompleted();
+      } else {
+        setFakePosition(next);
+      }
+    });
+  }
+
+  @override
+  Future<void> loadAndPlay(
+    Song track, {
+    Duration startAt = Duration.zero,
+  }) async {
+    await super.loadAndPlay(track, startAt: startAt);
+    _startTicker();
+  }
+
+  @override
+  Future<void> play() async {
+    await super.play();
+    _startTicker();
+  }
+
+  @override
+  Future<void> pause() async {
+    _ticker?.cancel();
+    await super.pause();
+  }
+
+  @override
+  Future<void> stop() async {
+    _ticker?.cancel();
+    await super.stop();
+  }
+
+  @override
+  Future<void> dispose() async {
+    _ticker?.cancel();
+    await super.dispose();
   }
 }

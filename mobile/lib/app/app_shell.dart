@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -308,32 +309,57 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
               ),
 
-            // SpotifyUIApp-faithful bottom dock: floating MiniPlayer + solid #1ED760 bottom bar with black active top notch
+            // Floating MiniPlayer + borderless rounded translucent pill Nav (no solid full-width background)
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (activeTrack != null)
-                    MiniPlayer(
-                      onOpen: () => navCtrl.openNowPlaying(),
+              child: Padding(
+                padding: EdgeInsets.only(bottom: bottomPad + 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (activeTrack != null)
+                      MiniPlayer(
+                        onOpen: () => navCtrl.openNowPlaying(),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 6, 18, 2),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: c.card.withValues(alpha: 0.42),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: c.foreground.withValues(alpha: 0.14),
+                                width: 1.0,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.32),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: _MobileNav(
+                              current: nav.currentPage,
+                              onNavigate: (page) {
+                                if (page != AppPage.search) {
+                                  _searchFocus.unfocus();
+                                }
+                                navCtrl.go(page);
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  Container(
-                    color: c.primary,
-                    padding: EdgeInsets.only(bottom: bottomPad),
-                    child: _MobileNav(
-                      current: nav.currentPage,
-                      onNavigate: (page) {
-                        if (page != AppPage.search) {
-                          _searchFocus.unfocus();
-                        }
-                        navCtrl.go(page);
-                      },
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
@@ -716,8 +742,8 @@ class _MobileNav extends StatelessWidget {
       ),
     ];
 
-    return SizedBox(
-      height: 60,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: Row(
         children: [
           for (final item in items)
@@ -751,42 +777,40 @@ class _NavTabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final activeFg = c.primary;
+    final inactiveFg = c.foreground.withValues(alpha: 0.72);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          // Signature SpotifyUIApp 5dp x 42dp rounded-bottom black top indicator notch
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 5,
-            width: 42,
-            decoration: BoxDecoration(
-              color: active ? c.primaryForeground : Colors.transparent,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+        decoration: BoxDecoration(
+          color: active ? c.primary.withValues(alpha: 0.16) : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: active ? activeFg : inactiveFg,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                color: active ? activeFg : inactiveFg,
               ),
             ),
-          ),
-          const SizedBox(height: 5),
-          Icon(
-            icon,
-            size: 26,
-            color: active ? c.primaryForeground : Colors.white,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              color: active ? c.primaryForeground : Colors.white,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

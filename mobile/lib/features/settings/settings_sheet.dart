@@ -816,7 +816,7 @@ class _ThemeOption extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           decoration: BoxDecoration(
             color: selected ? c.background : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
@@ -830,28 +830,28 @@ class _ThemeOption extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 15,
-                color: selected ? c.foreground : c.mutedForeground,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 14,
                   color: selected ? c.foreground : c.mutedForeground,
                 ),
-              ),
-              if (selected) ...[
                 const SizedBox(width: 4),
-                Icon(LucideIcons.check, size: 12, color: c.foreground),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? c.foreground : c.mutedForeground,
+                  ),
+                ),
               ],
-            ],
+            ),
           ),
         ),
       ),
