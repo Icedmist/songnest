@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/navigation_controller.dart';
 import '../../app/providers.dart';
+import '../../core/api/music_api_client.dart';
 import '../../core/models/music_models.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../core/theme/songnest_theme.dart';
@@ -20,16 +21,13 @@ import '../playlists/playlists_controller.dart';
 import '../playlists/spotify_import_sheet.dart';
 import 'downloader_health_banner.dart';
 
-enum _HomeFilter { all, music, playlists, offline }
-
-/// Spotify-inspired Noir Homepage featuring:
-/// - Top filter pills (All, Music, Playlists, Offline)
-/// - Flush-edge 2-column Quick-Access compact grid (Liked Songs, Downloads, top playlists)
-/// - Genre / Mood filter pills
-/// - "Jump back in" horizontal shelf (Recently Played)
-/// - "Your playlists" shelf with + New & Import Spotify
-/// - "Featured playlists" shelf
-/// - "Trending now" track list with Play All & Shuffle
+/// Home screen modeled directly after `NaimishTrivedi/SpotifyUIApp`'s
+/// `HomeContent.kt` and wired 100% to Songnest's real on-device/server engine:
+/// - Pure `#000000` canvas with centered brand wordmark + quick Search/Settings
+/// - Solid `#1ED760` 20px-rounded `HighlightCard` with elevated cover art
+/// - 4-column underline `TabRow` with 5px `#1ED760` rounded-bottom indicator
+/// - Tall `0.78`-aspect `18px`-rounded portrait cards with bottom-right white play button
+/// - Clean `Playlist` track section with circular play badge, duration, like & full actions
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({
     super.key,
@@ -59,7 +57,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  _HomeFilter _filter = _HomeFilter.all;
+  static const _tabs = ['Trending', 'Playlists', 'Recent', 'Offline'];
+  int _selectedTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (data.loading && activeHits.isEmpty && discovery.userPlaylists.isEmpty) {
       return ListView(
-        padding: EdgeInsets.fromLTRB(14, widget.topInset, 14, widget.bottomInset),
+        padding: EdgeInsets.fromLTRB(16, widget.topInset + 12, 16, widget.bottomInset),
         children: const [
           SkeletonCard(),
           SizedBox(height: 10),
@@ -129,88 +128,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    final showMusic = _filter == _HomeFilter.all || _filter == _HomeFilter.music;
-    final showPlaylists =
-        _filter == _HomeFilter.all || _filter == _HomeFilter.playlists || _filter == _HomeFilter.offline;
-    final showOffline = _filter == _HomeFilter.offline;
-
-    // Spotify-style flush-edge 2-col compact tiles (max 6 tiles)
-    final quickTiles = <Widget>[
-      _SpotifyQuickTile(
-        title: 'Liked Songs',
-        leading: Container(
-          width: 56,
-          height: 56,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF450AF5),
-                Color(0xFF8E8EE5),
-                Color(0xFFC4EFD9),
-              ],
-            ),
-          ),
-          child: const Icon(
-            Icons.favorite_rounded,
-            size: 22,
-            color: Colors.white,
-          ),
-        ),
-        onTap: () => navCtrl.go(AppPage.liked),
-      ),
-      _SpotifyQuickTile(
-        title: 'Downloads',
-        leading: Container(
-          width: 56,
-          height: 56,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF14833B),
-                Color(0xFF1ED760),
-              ],
-            ),
-          ),
-          child: const Icon(
-            LucideIcons.arrowDownCircle,
-            size: 22,
-            color: Colors.white,
-          ),
-        ),
-        onTap: () => navCtrl.go(AppPage.library),
-      ),
-      for (final pl in discovery.userPlaylists.take(4))
-        _SpotifyQuickTile(
-          title: pl.name,
-          leading: PlaylistMosaic(
-            covers: pl.covers,
-            size: 56,
-            borderRadius: 0,
-          ),
-          onTap: () => navCtrl.openLocalPlaylist(pl.id),
-        ),
-      if (discovery.userPlaylists.length < 2)
-        _SpotifyQuickTile(
-          title: 'New Playlist',
-          leading: Container(
-            width: 56,
-            height: 56,
-            color: c.muted,
-            child: Icon(LucideIcons.plus, size: 22, color: c.foreground),
-          ),
-          onTap: () async {
-            final id = await showCreatePlaylistDialog(context, ref);
-            if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
-          },
-        ),
-    ];
+    // Hero highlight item (prefers top featured playlist, else top trending track)
+    final heroPlaylist = discovery.featuredPlaylists.isNotEmpty
+        ? discovery.featuredPlaylists.first
+        : null;
+    final heroHit = activeHits.isNotEmpty ? activeHits.first : null;
+    final heroBadge = heroPlaylist != null ? 'Featured Playlist' : 'Trending Now';
+    final heroTitle = heroPlaylist?.title ?? heroHit?.title ?? 'Songnest';
+    final heroSubtitle =
+        heroPlaylist?.creator ?? heroHit?.artist ?? 'Your music, offline & online';
+    final heroCover = heroPlaylist?.coverUrl ?? heroHit?.cover ?? '';
 
     return RefreshIndicator(
-      edgeOffset: widget.topInset,
+      edgeOffset: widget.topInset + 10,
       color: c.primary,
       backgroundColor: c.card,
       onRefresh: () async {
@@ -221,60 +151,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       },
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          14,
-          widget.topInset + 12,
-          14,
-          widget.bottomInset,
+          16,
+          widget.topInset + 10,
+          16,
+          widget.bottomInset + 12,
         ),
         children: [
           const DownloaderHealthBanner(),
 
-          // Authentic Spotify inline top bar: [Avatar] [All] [Music] [Playlists] [Offline] [Settings]
+          // Centered SpotifyUIApp Brand Header + Search / Settings actions
           Row(
             children: [
-              GestureDetector(
-                onTap: navCtrl.openSettings,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: c.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    'S',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: c.primaryForeground,
-                    ),
-                  ),
+              IconButton(
+                onPressed: () => navCtrl.go(AppPage.search),
+                tooltip: 'Search',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  LucideIcons.search,
+                  size: 20,
+                  color: c.foreground,
                 ),
               ),
-              const SizedBox(width: 10),
               Expanded(
-                child: SizedBox(
-                  height: 34,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final item in const [
-                        (_HomeFilter.all, 'All'),
-                        (_HomeFilter.music, 'Music'),
-                        (_HomeFilter.playlists, 'Playlists'),
-                        (_HomeFilter.offline, 'Offline'),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _NoirFilterPill(
-                            label: item.$2,
-                            selected: _filter == item.$1,
-                            onTap: () => setState(() => _filter = item.$1),
-                          ),
-                        ),
-                    ],
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: c.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        LucideIcons.audioLines,
+                        size: 16,
+                        color: c.primaryForeground,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Songnest',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                        color: c.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               IconButton(
@@ -283,8 +208,211 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   LucideIcons.settings,
-                  size: 19,
-                  color: c.mutedForeground,
+                  size: 20,
+                  color: c.foreground,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          // Signature SpotifyUIApp HighlightCard (solid #1ED760 20dp rounded banner)
+          BouncyTap(
+            haptic: true,
+            onTap: () {
+              if (heroPlaylist != null) {
+                navCtrl.openCuratedPlaylist(heroPlaylist);
+              } else if (heroHit != null) {
+                widget.onPlayHit(heroHit);
+              }
+            },
+            child: SizedBox(
+              height: 148,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 132,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 144, 14),
+                      decoration: BoxDecoration(
+                        color: c.primary,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            heroBadge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            heroTitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 21,
+                              height: 1.12,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            heroSubtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 12,
+                    child: Container(
+                      width: 124,
+                      height: 138,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: SongArtwork(
+                        url: heroCover,
+                        width: 124,
+                        height: 138,
+                        borderRadius: 18,
+                        iconSize: 38,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Signature SpotifyUIApp 4-column underline TabRow
+          Row(
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _selectedTabIndex = i),
+                    child: Column(
+                      children: [
+                        Text(
+                          _tabs[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: _selectedTabIndex == i
+                                ? FontWeight.w800
+                                : FontWeight.w500,
+                            color: _selectedTabIndex == i
+                                ? c.foreground
+                                : c.mutedForeground,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: 5,
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                            color: _selectedTabIndex == i
+                                ? c.primary
+                                : Colors.transparent,
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          // Tall SpotifyUIApp Portrait Carousel (0.78 aspect, 18dp radius, white bottom-right play icon)
+          _buildPortraitCarousel(
+            context: context,
+            data: data,
+            discovery: discovery,
+            navCtrl: navCtrl,
+          ),
+
+          const SizedBox(height: 16),
+
+          // Quick playlist actions (+ New Playlist, Import Spotify, Genre filter)
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final id = await showCreatePlaylistDialog(context, ref);
+                    if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: c.foreground,
+                    side: BorderSide(color: c.border),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                  icon: Icon(LucideIcons.plus, size: 15, color: c.primary),
+                  label: const Text(
+                    'New Playlist',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final id = await showSpotifyImportSheet(context, ref);
+                    if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: c.foreground,
+                    side: BorderSide(color: c.primary.withValues(alpha: 0.6)),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                  icon: Icon(LucideIcons.link2, size: 15, color: c.primary),
+                  label: const Text(
+                    'Import Spotify',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ],
@@ -292,514 +420,291 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           const SizedBox(height: 14),
 
-          // Quick-Access 2-column Spotify compact grid
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 3.1,
-            children: quickTiles,
+          // Genre chips
+          SizedBox(
+            height: 34,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: kHomeGenres.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, idx) {
+                final genre = kHomeGenres[idx];
+                final selected = discovery.selectedGenre.id == genre.id;
+                return GestureDetector(
+                  onTap: () => discoveryCtrl.selectGenre(genre),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected ? c.primary : c.muted,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      genre.label,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected ? c.primaryForeground : c.foreground,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
 
-          // Offline mode filtered tracks shortcut
-          if (showOffline) ...[
-            const SizedBox(height: 22),
-            _SpotifySectionHeader(
-              title: 'Downloaded music',
-              actionLabel: 'See all',
-              onAction: () => navCtrl.go(AppPage.library),
-            ),
-            const SizedBox(height: 8),
+          const SizedBox(height: 22),
+
+          // Signature SpotifyUIApp Playlist Section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _selectedTabIndex == 3
+                    ? 'Downloaded'
+                    : discovery.selectedGenre.id == 0
+                        ? 'Playlist'
+                        : 'Top ${discovery.selectedGenre.label}',
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: c.foreground,
+                ),
+              ),
+              if (activeHits.isNotEmpty && _selectedTabIndex != 3)
+                GestureDetector(
+                  onTap: () => widget.onPlayTracks(
+                    activeHits.map((h) => h.toSong()).toList(),
+                    shuffle: false,
+                  ),
+                  child: Text(
+                    'Play all',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: c.primary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          if (_selectedTabIndex == 3)
             if (data.visibleLibrary.isEmpty)
               const EmptyState(
                 icon: LucideIcons.download,
                 variant: EmptyStateVariant.inline,
                 title: 'No offline downloads yet',
-                body: 'Tap ⋯ → Download on any track for instant offline playback.',
+                body: 'Tap ⋯ → Download on any track for offline playback.',
               )
             else
-              for (final song in data.visibleLibrary.take(10))
-                Builder(
-                  builder: (context) {
-                    final mapKey = 'home-lib-${song.id}';
-                    final dl = dlMap[mapKey] ?? DownloadProgressEntry.idle;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: SongCard(
-                        key: ValueKey(mapKey),
-                        song: song,
-                        downloadableDz: null,
-                        liked: data.isLiked(song),
-                        dl: dl.state,
-                        dlProgress: dl.progress,
-                        downloaded: true,
-                        active: song.id == widget.activeTrackId,
-                        playing: widget.playing,
-                        swipeLeft: SwipeLeftKind.delete,
-                        onToggleLike: () => dataCtrl.toggleLike(song),
-                        onDownload: () {},
-                        onDelete: () => dataCtrl.deleteSong(song),
-                        onSwipeLeft: () => dataCtrl.deleteSong(song),
-                        onAddToQueue: () => widget.onAddToQueue(song),
-                        onAddToPlaylist: () =>
-                            showAddToPlaylistSheet(context, ref, song),
-                        onPlay: () => widget.onPlaySong(song),
-                      ),
-                    );
-                  },
-                ),
-          ],
-
-          // Recently Played ("Jump back in")
-          if (showMusic && discovery.recentlyPlayed.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            const _SpotifySectionHeader(title: 'Jump back in'),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 186,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: discovery.recentlyPlayed.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, i) {
-                  final song = discovery.recentlyPlayed[i];
-                  return BouncyTap(
-                    haptic: true,
-                    onTap: () => widget.onPlaySong(song),
-                    child: SizedBox(
-                      width: 136,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SongArtwork(
-                            url: song.coverUrl,
-                            width: 136,
-                            height: 136,
-                            borderRadius: 6,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            song.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: c.foreground,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            song.artist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: c.mutedForeground,
-                            ),
-                          ),
-                        ],
-                      ),
+              for (final song in data.visibleLibrary)
+                _SpotifyUiPlaylistRow(
+                  song: song,
+                  active: song.id == widget.activeTrackId,
+                  liked: data.isLiked(song),
+                  onPlay: () => widget.onPlaySong(song),
+                  onToggleLike: () => dataCtrl.toggleLike(song),
+                  onMore: () => showAddToPlaylistSheet(context, ref, song),
+                )
+          else if (discovery.loadingGenre && activeHits.isEmpty) ...[
+            const SkeletonCard(),
+            const SizedBox(height: 10),
+            const SkeletonCard(),
+          ] else if (activeHits.isEmpty)
+            const EmptyState(
+              icon: LucideIcons.disc3,
+              variant: EmptyStateVariant.inline,
+              title: 'Nothing trending right now',
+              body: 'Pull down to refresh or try another genre.',
+            )
+          else
+            for (final hit in activeHits)
+              Builder(
+                builder: (context) {
+                  final song = hit.toSong();
+                  final mapKey = 'sug-dz:${hit.dz}';
+                  final dl = dlMap[mapKey] ?? DownloadProgressEntry.idle;
+                  final downloaded = data.isDownloaded(song);
+                  final swipe = downloaded
+                      ? SwipeLeftKind.like
+                      : SwipeLeftKind.download;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: SongCard(
+                      key: ValueKey(mapKey),
+                      song: song,
+                      downloadableDz: hit.dz,
+                      liked: data.isLiked(song),
+                      dl: dl.state,
+                      dlProgress: dl.progress,
+                      downloaded: downloaded,
+                      active: song.id == widget.activeTrackId,
+                      playing: widget.playing,
+                      resolving: widget.resolvingDz != null &&
+                          widget.resolvingDz == hit.dz,
+                      swipeLeft: swipe,
+                      onToggleLike: () => dataCtrl.toggleLike(song),
+                      onDownload: () => dataCtrl.downloadSong(hit.dz, mapKey),
+                      onSwipeLeft: () => swipe == SwipeLeftKind.like
+                          ? dataCtrl.toggleLike(song)
+                          : dataCtrl.downloadSong(hit.dz, mapKey),
+                      onAddToQueue: () => widget.onAddToQueue(song),
+                      onAddToPlaylist: () =>
+                          showAddToPlaylistSheet(context, ref, song),
+                      onPlay: () => widget.onPlayHit(hit),
                     ),
                   );
                 },
               ),
-            ),
-          ],
-
-          // Your Playlists + Spotify Import
-          if (showPlaylists) ...[
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: _SpotifySectionHeader(
-                    title: 'Your playlists',
-                    actionLabel: '+ New',
-                    onAction: () async {
-                      final id = await showCreatePlaylistDialog(context, ref);
-                      if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 6),
-                TextButton.icon(
-                  onPressed: () async {
-                    final id = await showSpotifyImportSheet(context, ref);
-                    if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
-                  },
-                  icon: Icon(LucideIcons.link2, size: 14, color: c.primary),
-                  label: Text(
-                    'Import',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: c.foreground,
-                    ),
-                  ),
-                  style: TextButton.styleFrom(
-                    backgroundColor: c.muted,
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 6,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (discovery.userPlaylists.isEmpty)
-              BouncyTap(
-                haptic: true,
-                onTap: () async {
-                  final id = await showSpotifyImportSheet(context, ref);
-                  if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: c.card,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: c.border.withValues(alpha: 0.65)),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: c.muted,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          LucideIcons.listMusic,
-                          color: c.primary,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Import a Spotify playlist',
-                              style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
-                                color: c.foreground,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Paste any public link or CSV — supports up to 5,000 tracks.',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: c.mutedForeground,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        LucideIcons.chevronRight,
-                        size: 18,
-                        color: c.mutedForeground,
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
-              SizedBox(
-                height: 192,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: discovery.userPlaylists.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) {
-                    final pl = discovery.userPlaylists[i];
-                    return StaggeredPopIn(
-                      index: i,
-                      child: BouncyTap(
-                        haptic: true,
-                        onTap: () => navCtrl.openLocalPlaylist(pl.id),
-                        child: SizedBox(
-                          width: 142,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              PlaylistMosaic(
-                                covers: pl.covers,
-                                size: 142,
-                                borderRadius: 6,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                pl.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: c.foreground,
-                                ),
-                              ),
-                              Text(
-                                'Playlist · ${pl.trackCount} ${pl.trackCount == 1 ? 'song' : 'songs'}',
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: c.mutedForeground,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-          ],
-
-          // Featured Curated Playlists carousel
-          if (!showOffline &&
-              (showPlaylists || showMusic) &&
-              discovery.featuredPlaylists.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            _SpotifySectionHeader(
-              title: discovery.selectedGenre.id == 0
-                  ? 'Made for you'
-                  : '${discovery.selectedGenre.label} mixes',
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 196,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: discovery.featuredPlaylists.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, i) {
-                  final pl = discovery.featuredPlaylists[i];
-                  return StaggeredPopIn(
-                    index: i,
-                    child: BouncyTap(
-                      haptic: true,
-                      onTap: () => navCtrl.openCuratedPlaylist(pl),
-                      child: SizedBox(
-                        width: 146,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Stack(
-                              children: [
-                                SongArtwork(
-                                  url: pl.coverUrl,
-                                  width: 146,
-                                  height: 146,
-                                  borderRadius: 6,
-                                ),
-                                Positioned(
-                                  right: 8,
-                                  bottom: 8,
-                                  child: Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      color: c.primary,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.45),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Icon(
-                                      Icons.play_arrow_rounded,
-                                      size: 20,
-                                      color: c.primaryForeground,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              pl.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: c.foreground,
-                              ),
-                            ),
-                            Text(
-                              '${pl.creator}${pl.trackCount > 0 ? ' · ${pl.trackCount} songs' : ''}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: c.mutedForeground,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-
-          // Genre / Mood filter pills + Trending Now
-          if (showMusic) ...[
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 36,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: kHomeGenres.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, idx) {
-                  final genre = kHomeGenres[idx];
-                  final selected = discovery.selectedGenre.id == genre.id;
-                  return _NoirFilterPill(
-                    label: genre.label,
-                    selected: selected,
-                    onTap: () => discoveryCtrl.selectGenre(genre),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    discovery.selectedGenre.id == 0
-                        ? 'Trending now'
-                        : 'Top ${discovery.selectedGenre.label}',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                      color: c.foreground,
-                    ),
-                  ),
-                ),
-                if (activeHits.isNotEmpty) ...[
-                  IconButton(
-                    onPressed: () => widget.onPlayTracks(
-                      activeHits.map((h) => h.toSong()).toList(),
-                      shuffle: true,
-                    ),
-                    tooltip: 'Shuffle trending',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      LucideIcons.shuffle,
-                      size: 18,
-                      color: c.mutedForeground,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: FilledButton(
-                      onPressed: () => widget.onPlayTracks(
-                        activeHits.map((h) => h.toSong()).toList(),
-                        shuffle: false,
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: c.primary,
-                        foregroundColor: c.primaryForeground,
-                        shape: const CircleBorder(),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Icon(Icons.play_arrow_rounded, size: 22),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (discovery.loadingGenre && activeHits.isEmpty) ...[
-              const SkeletonCard(),
-              const SizedBox(height: 10),
-              const SkeletonCard(),
-            ] else if (activeHits.isEmpty)
-              const EmptyState(
-                icon: LucideIcons.disc3,
-                variant: EmptyStateVariant.inline,
-                title: 'Nothing trending right now',
-                body: 'Pull down to refresh or try another genre.',
-              )
-            else
-              for (final hit in activeHits)
-                Builder(
-                  builder: (context) {
-                    final song = hit.toSong();
-                    final mapKey = 'sug-dz:${hit.dz}';
-                    final dl = dlMap[mapKey] ?? DownloadProgressEntry.idle;
-                    final downloaded = data.isDownloaded(song);
-                    final swipe = downloaded
-                        ? SwipeLeftKind.like
-                        : SwipeLeftKind.download;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: SongCard(
-                        key: ValueKey(mapKey),
-                        song: song,
-                        downloadableDz: hit.dz,
-                        liked: data.isLiked(song),
-                        dl: dl.state,
-                        dlProgress: dl.progress,
-                        downloaded: downloaded,
-                        active: song.id == widget.activeTrackId,
-                        playing: widget.playing,
-                        resolving: widget.resolvingDz != null &&
-                            widget.resolvingDz == hit.dz,
-                        swipeLeft: swipe,
-                        onToggleLike: () => dataCtrl.toggleLike(song),
-                        onDownload: () => dataCtrl.downloadSong(hit.dz, mapKey),
-                        onSwipeLeft: () => swipe == SwipeLeftKind.like
-                            ? dataCtrl.toggleLike(song)
-                            : dataCtrl.downloadSong(hit.dz, mapKey),
-                        onAddToQueue: () => widget.onAddToQueue(song),
-                        onAddToPlaylist: () =>
-                            showAddToPlaylistSheet(context, ref, song),
-                        onPlay: () => widget.onPlayHit(hit),
-                      ),
-                    );
-                  },
-                ),
-          ],
         ],
       ),
     );
   }
+
+  Widget _buildPortraitCarousel({
+    required BuildContext context,
+    required MusicDataState data,
+    required HomeDiscoveryState discovery,
+    required NavigationController navCtrl,
+  }) {
+    if (_selectedTabIndex == 1 && discovery.userPlaylists.isNotEmpty) {
+      return SizedBox(
+        height: 248,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: discovery.userPlaylists.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 16),
+          itemBuilder: (context, i) {
+            final pl = discovery.userPlaylists[i];
+            return _PortraitCard(
+              title: pl.name,
+              subtitle:
+                  '${pl.trackCount} ${pl.trackCount == 1 ? 'song' : 'songs'}',
+              artwork: PlaylistMosaic(
+                covers: pl.covers,
+                size: 192,
+                borderRadius: 18,
+              ),
+              onTap: () => navCtrl.openLocalPlaylist(pl.id),
+            );
+          },
+        ),
+      );
+    }
+
+    if (_selectedTabIndex == 2 && discovery.recentlyPlayed.isNotEmpty) {
+      return SizedBox(
+        height: 248,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: discovery.recentlyPlayed.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 16),
+          itemBuilder: (context, i) {
+            final song = discovery.recentlyPlayed[i];
+            return _PortraitCard(
+              title: song.title,
+              subtitle: song.artist,
+              artwork: SongArtwork(
+                url: song.coverUrl,
+                borderRadius: 18,
+              ),
+              onTap: () => widget.onPlaySong(song),
+            );
+          },
+        ),
+      );
+    }
+
+    if (_selectedTabIndex == 3 && data.visibleLibrary.isNotEmpty) {
+      return SizedBox(
+        height: 248,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: data.visibleLibrary.take(10).length,
+          separatorBuilder: (_, _) => const SizedBox(width: 16),
+          itemBuilder: (context, i) {
+            final song = data.visibleLibrary[i];
+            return _PortraitCard(
+              title: song.title,
+              subtitle: song.artist,
+              artwork: SongArtwork(
+                url: song.coverUrl,
+                borderRadius: 18,
+              ),
+              onTap: () => widget.onPlaySong(song),
+            );
+          },
+        ),
+      );
+    }
+
+    // Default Trending tab: Featured Playlists + Recently Played
+    final curated = discovery.featuredPlaylists;
+    if (curated.isNotEmpty) {
+      return SizedBox(
+        height: 248,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: curated.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 16),
+          itemBuilder: (context, i) {
+            final pl = curated[i];
+            return _PortraitCard(
+              title: pl.title,
+              subtitle: pl.creator,
+              artwork: SongArtwork(
+                url: pl.coverUrl,
+                borderRadius: 18,
+              ),
+              onTap: () => navCtrl.openCuratedPlaylist(pl),
+            );
+          },
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 248,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: discovery.recentlyPlayed.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 16),
+        itemBuilder: (context, i) {
+          final song = discovery.recentlyPlayed[i];
+          return _PortraitCard(
+            title: song.title,
+            subtitle: song.artist,
+            artwork: SongArtwork(
+              url: song.coverUrl,
+              borderRadius: 18,
+            ),
+            onTap: () => widget.onPlaySong(song),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class _NoirFilterPill extends StatelessWidget {
-  const _NoirFilterPill({
-    required this.label,
-    required this.selected,
+/// Exact `SpotifyUIApp` portrait AlbumCard (`150dp` wide, `0.78` aspect ratio,
+/// `18dp` corners, and crisp white `Icons.play_circle_filled_rounded` at bottom-right).
+class _PortraitCard extends StatelessWidget {
+  const _PortraitCard({
+    required this.title,
+    required this.subtitle,
+    required this.artwork,
     required this.onTap,
   });
 
-  final String label;
-  final bool selected;
+  final String title;
+  final String subtitle;
+  final Widget artwork;
   final VoidCallback onTap;
 
   @override
@@ -808,122 +713,161 @@ class _NoirFilterPill extends StatelessWidget {
     return BouncyTap(
       haptic: true,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? c.primary : c.muted,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? c.primaryForeground : c.foreground,
-          ),
+      child: SizedBox(
+        width: 150,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 0.78,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    artwork,
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.play_circle_filled_rounded,
+                          size: 32,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+                color: c.foreground,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                color: c.mutedForeground,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _SpotifyQuickTile extends StatelessWidget {
-  const _SpotifyQuickTile({
-    required this.title,
-    required this.leading,
-    required this.onTap,
+/// Exact `SpotifyUIApp` Playlist row: circular 44dp play badge, title/artist,
+/// right-aligned duration, and heart button.
+class _SpotifyUiPlaylistRow extends StatelessWidget {
+  const _SpotifyUiPlaylistRow({
+    required this.song,
+    required this.active,
+    required this.liked,
+    required this.onPlay,
+    required this.onToggleLike,
+    required this.onMore,
   });
 
-  final String title;
-  final Widget leading;
-  final VoidCallback onTap;
+  final Song song;
+  final bool active;
+  final bool liked;
+  final VoidCallback onPlay;
+  final VoidCallback onToggleLike;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BouncyTap(
-      haptic: true,
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: Container(
-          color: c.muted,
-          child: Row(
-            children: [
-              leading,
-              const SizedBox(width: 9),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text(
-                    title,
-                    maxLines: 2,
+    return InkWell(
+      onTap: onPlay,
+      onLongPress: onMore,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.09),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.play_circle_filled_rounded,
+                size: 26,
+                color: active ? c.primary : Colors.white,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    song.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: active ? c.primary : c.foreground,
+                    ),
+                  ),
+                  Text(
+                    song.artist,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
-                      height: 1.15,
-                      fontWeight: FontWeight.w700,
-                      color: c.foreground,
+                      color: c.mutedForeground,
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Text(
+              formatTime(song.duration),
+              style: TextStyle(
+                fontSize: 13,
+                color: c.mutedForeground,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            IconButton(
+              onPressed: onToggleLike,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                size: 20,
+                color: liked ? c.primary : c.mutedForeground,
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _SpotifySectionHeader extends StatelessWidget {
-  const _SpotifySectionHeader({
-    required this.title,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String title;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-              color: c.foreground,
-            ),
-          ),
-        ),
-        if (actionLabel != null && onAction != null)
-          GestureDetector(
-            onTap: onAction,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Text(
-                actionLabel!,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: c.mutedForeground,
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

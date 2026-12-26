@@ -25,7 +25,6 @@ import '../features/search/search_screen.dart';
 import '../features/settings/settings_sheet.dart';
 import '../features/updates/updates_screen.dart';
 import '../features/widgets/widget_studio_screen.dart';
-import '../shared/widgets/playful_motion.dart';
 import 'navigation_controller.dart';
 import 'providers.dart';
 import 'toast_host.dart';
@@ -309,49 +308,32 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
               ),
 
-            // Spotify authentic black-fade bottom dock: floating MiniPlayer + clean 4-tab Nav
+            // SpotifyUIApp-faithful bottom dock: floating MiniPlayer + solid #1ED760 bottom bar with black active top notch
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0x00000000),
-                      Color(0xE0000000),
-                      Color(0xFF000000),
-                    ],
-                    stops: [0.0, 0.38, 1.0],
-                  ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(top: 8, bottom: bottomPad),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (activeTrack != null)
-                        MiniPlayer(
-                          onOpen: () => navCtrl.openNowPlaying(),
-                        ),
-                      _MobileNav(
-                        current: nav.currentPage,
-                        onNavigate: (page) {
-                          if (page != AppPage.search) {
-                            _searchFocus.unfocus();
-                          }
-                          navCtrl.go(page);
-                        },
-                        onOpenCreate: () {
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (activeTrack != null)
+                    MiniPlayer(
+                      onOpen: () => navCtrl.openNowPlaying(),
+                    ),
+                  Container(
+                    color: c.primary,
+                    padding: EdgeInsets.only(bottom: bottomPad),
+                    child: _MobileNav(
+                      current: nav.currentPage,
+                      onNavigate: (page) {
+                        if (page != AppPage.search) {
                           _searchFocus.unfocus();
-                          _openCreateSheet(context);
-                        },
-                      ),
-                    ],
+                        }
+                        navCtrl.go(page);
+                      },
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
 
@@ -700,44 +682,53 @@ class _MobileNav extends StatelessWidget {
   const _MobileNav({
     required this.current,
     required this.onNavigate,
-    required this.onOpenCreate,
   });
 
   final AppPage current;
   final ValueChanged<AppPage> onNavigate;
-  final VoidCallback onOpenCreate;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+    const items = [
+      (
+        page: AppPage.home,
+        label: 'Home',
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_filled,
+      ),
+      (
+        page: AppPage.liked,
+        label: 'Liked',
+        icon: Icons.favorite_border_rounded,
+        activeIcon: Icons.favorite_rounded,
+      ),
+      (
+        page: AppPage.search,
+        label: 'Search',
+        icon: Icons.search_rounded,
+        activeIcon: Icons.search_rounded,
+      ),
+      (
+        page: AppPage.library,
+        label: 'Library',
+        icon: LucideIcons.library,
+        activeIcon: LucideIcons.library,
+      ),
+    ];
+
+    return SizedBox(
+      height: 60,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _NavTabItem(
-            icon: LucideIcons.house,
-            label: 'Home',
-            active: current == AppPage.home,
-            onTap: () => onNavigate(AppPage.home),
-          ),
-          _NavTabItem(
-            icon: LucideIcons.search,
-            label: 'Search',
-            active: current == AppPage.search,
-            onTap: () => onNavigate(AppPage.search),
-          ),
-          _NavTabItem(
-            icon: LucideIcons.library,
-            label: 'Library',
-            active: current == AppPage.library || current == AppPage.liked,
-            onTap: () => onNavigate(AppPage.library),
-          ),
-          _NavTabItem(
-            icon: LucideIcons.plus,
-            label: 'Create',
-            active: false,
-            onTap: onOpenCreate,
-          ),
+          for (final item in items)
+            Expanded(
+              child: _NavTabItem(
+                icon: current == item.page ? item.activeIcon : item.icon,
+                label: item.label,
+                active: current == item.page,
+                onTap: () => onNavigate(item.page),
+              ),
+            ),
         ],
       ),
     );
@@ -760,30 +751,42 @@ class _NavTabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BouncyTap(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      haptic: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 23,
-              color: active ? c.foreground : c.mutedForeground,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? c.foreground : c.mutedForeground,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          // Signature SpotifyUIApp 5dp x 42dp rounded-bottom black top indicator notch
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 5,
+            width: 42,
+            decoration: BoxDecoration(
+              color: active ? c.primaryForeground : Colors.transparent,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(10),
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Icon(
+            icon,
+            size: 24,
+            color: active ? c.primaryForeground : Colors.white,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              color: active ? c.primaryForeground : Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }

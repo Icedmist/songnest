@@ -239,20 +239,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                               ),
                             DecoratedBox(
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    (c.artworkTint ?? const Color(0xFF3E3A4D)),
-                                    Color.lerp(
-                                      c.artworkTint ?? const Color(0xFF3E3A4D),
-                                      c.background,
-                                      0.62,
-                                    )!,
-                                    c.background,
-                                  ],
-                                  stops: const [0.0, 0.55, 0.96],
-                                ),
+                                color: c.background,
                               ),
                             ),
                           ],
@@ -302,34 +289,14 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       ),
                                     ),
                                     Expanded(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            full
-                                                ? 'PLAYING QUEUE'
-                                                : 'PLAYING FROM',
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w600,
-                                              letterSpacing: 1.8,
-                                              color: c.mutedForeground,
-                                            ),
-                                          ),
-                                          if (track != null && !full)
-                                            Text(
-                                              track.album.isNotEmpty
-                                                  ? track.album
-                                                  : track.artist,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 12.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: c.foreground,
-                                              ),
-                                            ),
-                                        ],
+                                      child: Text(
+                                        full ? 'Playing Queue' : 'Now Playing',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w600,
+                                          color: c.foreground,
+                                        ),
                                       ),
                                     ),
                                     if (track != null && activeDz != null)
@@ -400,22 +367,22 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                           child: Container(
                                             decoration: BoxDecoration(
                                               borderRadius:
-                                                  BorderRadius.circular(8),
+                                                  BorderRadius.circular(18),
                                               boxShadow: [
                                                 BoxShadow(
                                                   color: Colors.black
-                                                      .withValues(alpha: 0.52),
+                                                      .withValues(alpha: 0.55),
                                                   blurRadius: 28,
                                                   offset: const Offset(0, 12),
                                                 ),
                                               ],
                                             ),
                                             child: AspectRatio(
-                                              aspectRatio: 1,
+                                              aspectRatio: 0.88,
                                               child: SongArtwork(
                                                 url: track.coverUrl,
-                                                borderRadius: 8,
-                                                iconSize: 60,
+                                                borderRadius: 18,
+                                                iconSize: 64,
                                               ),
                                             ),
                                           ),
@@ -589,7 +556,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
 
                                 const SizedBox(height: 12),
 
-                                // Spotify-style Transport Controls with active dots
+                                // Exact SpotifyUIApp Transport Controls:
+                                // Repeat (left), Prev, 64dp #1ED760 Play/Pause (black icon), Next, Shuffle (right)
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -598,25 +566,28 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         IconButton(
-                                          onPressed: playerCtrl.toggleShuffle,
-                                          tooltip: player.shuffle
-                                              ? 'Shuffle on'
-                                              : 'Shuffle off',
+                                          onPressed: playerCtrl.cycleRepeat,
+                                          tooltip:
+                                              'Repeat: ${player.repeat.name}',
                                           icon: Icon(
-                                            LucideIcons.shuffle,
-                                            size: 21,
-                                            color: player.shuffle
-                                                ? c.primary
-                                                : c.mutedForeground,
+                                            player.repeat == RepeatMode.one
+                                                ? LucideIcons.repeat1
+                                                : LucideIcons.repeat,
+                                            size: 22,
+                                            color:
+                                                player.repeat == RepeatMode.off
+                                                    ? c.foreground
+                                                    : c.primary,
                                           ),
                                         ),
                                         Container(
                                           width: 4,
                                           height: 4,
                                           decoration: BoxDecoration(
-                                            color: player.shuffle
-                                                ? c.primary
-                                                : Colors.transparent,
+                                            color:
+                                                player.repeat == RepeatMode.off
+                                                    ? Colors.transparent
+                                                    : c.primary,
                                             shape: BoxShape.circle,
                                           ),
                                         ),
@@ -627,7 +598,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       tooltip: 'Previous track',
                                       icon: Icon(
                                         Icons.skip_previous_rounded,
-                                        size: 36,
+                                        size: 34,
                                         color: c.foreground,
                                       ),
                                     ),
@@ -637,8 +608,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       child: FilledButton(
                                         onPressed: playerCtrl.toggle,
                                         style: FilledButton.styleFrom(
-                                          backgroundColor: c.foreground,
-                                          foregroundColor: c.background,
+                                          backgroundColor: c.primary,
+                                          foregroundColor: c.primaryForeground,
                                           shape: const CircleBorder(),
                                           padding: EdgeInsets.zero,
                                         ),
@@ -656,7 +627,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       tooltip: 'Next track',
                                       icon: Icon(
                                         Icons.skip_next_rounded,
-                                        size: 36,
+                                        size: 34,
                                         color: c.foreground,
                                       ),
                                     ),
@@ -664,28 +635,25 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         IconButton(
-                                          onPressed: playerCtrl.cycleRepeat,
-                                          tooltip:
-                                              'Repeat: ${player.repeat.name}',
+                                          onPressed: playerCtrl.toggleShuffle,
+                                          tooltip: player.shuffle
+                                              ? 'Shuffle on'
+                                              : 'Shuffle off',
                                           icon: Icon(
-                                            player.repeat == RepeatMode.one
-                                                ? LucideIcons.repeat1
-                                                : LucideIcons.repeat,
-                                            size: 21,
-                                            color:
-                                                player.repeat == RepeatMode.off
-                                                    ? c.mutedForeground
-                                                    : c.primary,
+                                            LucideIcons.shuffle,
+                                            size: 22,
+                                            color: player.shuffle
+                                                ? c.primary
+                                                : c.foreground,
                                           ),
                                         ),
                                         Container(
                                           width: 4,
                                           height: 4,
                                           decoration: BoxDecoration(
-                                            color:
-                                                player.repeat == RepeatMode.off
-                                                    ? Colors.transparent
-                                                    : c.primary,
+                                            color: player.shuffle
+                                                ? c.primary
+                                                : Colors.transparent,
                                             shape: BoxShape.circle,
                                           ),
                                         ),

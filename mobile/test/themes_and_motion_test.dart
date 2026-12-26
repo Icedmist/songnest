@@ -16,16 +16,16 @@ void main() {
     expect(primaries.length, SongnestPalette.values.length);
   });
 
-  test('Spotify Dark is the default palette with authentic #121212 / #2A2A2A / #1ED760 tokens', () {
+  test('Spotify Dark is the default palette with authentic #000000 / #141414 / #1ED760 tokens', () {
     expect(SongnestPalette.fromStorage(null), SongnestPalette.noir);
     final spotify = SongnestColors.forPalette(
       SongnestPalette.noir,
       Brightness.dark,
       dynamicPrimary: const Color(0xFF2E5266),
     );
-    expect(spotify.background, equals(const Color(0xFF121212)));
-    expect(spotify.card, equals(const Color(0xFF181818)));
-    expect(spotify.muted, equals(const Color(0xFF2A2A2A)));
+    expect(spotify.background, equals(const Color(0xFF000000)));
+    expect(spotify.card, equals(const Color(0xFF141414)));
+    expect(spotify.muted, equals(const Color(0xFF1F1F1F)));
     expect(spotify.primary, equals(const Color(0xFF1ED760)));
     expect(spotify.artworkTint, isNotNull);
 

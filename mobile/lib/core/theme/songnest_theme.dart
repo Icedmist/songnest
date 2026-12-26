@@ -103,19 +103,19 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
   final bool playfulMotion;
 
   static const SongnestColors noirDark = SongnestColors(
-    background: Color(0xFF121212),
-    card: Color(0xFF181818),
+    background: Color(0xFF000000),
+    card: Color(0xFF141414),
     foreground: Color(0xFFFFFFFF),
-    muted: Color(0xFF2A2A2A),
-    mutedForeground: Color(0xFFB3B3B3),
-    border: Color(0xFF333333),
+    muted: Color(0xFF1F1F1F),
+    mutedForeground: Color(0xFF9E9E9E),
+    border: Color(0xFF2C2C2C),
     primary: Color(0xFF1ED760),
     primaryForeground: Color(0xFF000000),
     accent: Color(0xFF1DB954),
     destructive: Color(0xFFE91429),
     destructiveForeground: Color(0xFFFFFFFF),
-    glassTint: Color(0xEB121212),
-    subtleFill: Color(0x18FFFFFF),
+    glassTint: Color(0xEB000000),
+    subtleFill: Color(0x14FFFFFF),
   );
 
   static const SongnestColors noirLight = SongnestColors(
