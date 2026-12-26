@@ -38,12 +38,10 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
     final liked = data.isLiked(track);
     final c = context.colors;
 
-    final cardTint = c.artworkTint != null
-        ? Color.alphaBlend(
-            c.artworkTint!.withValues(alpha: 0.48),
-            c.card,
-          )
-        : c.card;
+    final cardTint = Color.alphaBlend(
+      (c.artworkTint ?? c.primary).withValues(alpha: 0.28),
+      c.muted,
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
@@ -74,15 +72,15 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
             child: Container(
               decoration: BoxDecoration(
                 color: cardTint,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(11),
                 border: Border.all(
-                  color: c.border.withValues(alpha: 0.55),
-                  width: 1.0,
+                  color: c.border.withValues(alpha: 0.85),
+                  width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.45),
-                    blurRadius: 14,
+                    color: Colors.black.withValues(alpha: 0.60),
+                    blurRadius: 18,
                     offset: const Offset(0, 6),
                   ),
                 ],
@@ -179,12 +177,20 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           },
                           tooltip: player.playing ? 'Pause' : 'Play',
                           visualDensity: VisualDensity.compact,
-                          icon: Icon(
-                            player.playing
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 28,
-                            color: c.foreground,
+                          icon: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: c.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              player.playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              size: 21,
+                              color: c.primaryForeground,
+                            ),
                           ),
                         ),
                       ],

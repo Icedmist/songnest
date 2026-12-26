@@ -16,17 +16,19 @@ void main() {
     expect(primaries.length, SongnestPalette.values.length);
   });
 
-  test('Noir is the default palette and keeps Pure Platinum primary with desaturated artwork wash', () {
+  test('Noir is the default palette with 3-color Obsidian/Crimson/Champagne separation', () {
     expect(SongnestPalette.fromStorage(null), SongnestPalette.noir);
     final noir = SongnestColors.forPalette(
       SongnestPalette.noir,
       Brightness.dark,
       dynamicPrimary: const Color(0xFFFF3B30),
     );
-    expect(noir.background, equals(const Color(0xFF050506)));
-    expect(noir.primary, equals(const Color(0xFFF5F5F7)));
+    expect(noir.background, equals(const Color(0xFF09090B)));
+    expect(noir.card, equals(const Color(0xFF1B1B21)));
+    expect(noir.muted, equals(const Color(0xFF282830)));
+    expect(noir.primary, equals(const Color(0xFFE11D48)));
+    expect(noir.accent, equals(const Color(0xFFD4AF37)));
     expect(noir.artworkTint, isNotNull);
-    expect(HSLColor.fromColor(noir.artworkTint!).saturation, lessThanOrEqualTo(0.35));
 
     final cfg = HomeWidgetConfig.fromJson(
       const HomeWidgetConfig(theme: HomeWidgetTheme.noir).toJson(),

@@ -381,15 +381,18 @@ class _SongCardState extends State<SongCard>
             child: Container(
               decoration: BoxDecoration(
                 color: widget.active
-                    ? c.muted.withValues(alpha: 0.92)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-                border: widget.active
-                    ? Border.all(
-                        color: c.primary.withValues(alpha: 0.28),
-                        width: 1.0,
+                    ? Color.alphaBlend(
+                        c.primary.withValues(alpha: 0.16),
+                        c.card,
                       )
-                    : null,
+                    : c.card,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: widget.active
+                      ? c.primary.withValues(alpha: 0.72)
+                      : c.border.withValues(alpha: 0.45),
+                  width: widget.active ? 1.4 : 1.0,
+                ),
               ),
               child: Material(
                 color: Colors.transparent,
@@ -474,16 +477,16 @@ class _SongCardState extends State<SongCard>
                                     Padding(
                                       padding: const EdgeInsets.only(right: 5),
                                       child: Container(
-                                        width: 14,
-                                        height: 14,
+                                        width: 15,
+                                        height: 15,
                                         decoration: BoxDecoration(
-                                          color: c.primary,
+                                          color: c.accent,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: Icon(
+                                        child: const Icon(
                                           LucideIcons.arrowDown,
-                                          size: 9.5,
-                                          color: c.primaryForeground,
+                                          size: 10,
+                                          color: Color(0xFF09090B),
                                         ),
                                       ),
                                     ),

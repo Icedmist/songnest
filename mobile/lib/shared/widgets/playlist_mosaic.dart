@@ -33,15 +33,16 @@ class PlaylistMosaic extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              c.primary.withValues(alpha: 0.85),
-              c.accent.withValues(alpha: 0.78),
+              c.primary,
+              Color.lerp(c.primary, c.card, 0.55)!,
+              c.accent.withValues(alpha: 0.90),
             ],
           ),
         ),
         alignment: Alignment.center,
         child: Icon(
           LucideIcons.listMusic,
-          size: size * 0.36,
+          size: size * 0.38,
           color: c.primaryForeground,
         ),
       );

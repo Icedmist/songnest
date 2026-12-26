@@ -173,6 +173,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         decoration: BoxDecoration(
                           color: _filter == item.$1 ? c.primary : c.muted,
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: _filter == item.$1
+                                ? c.primary
+                                : c.border.withValues(alpha: 0.7),
+                            width: 1.2,
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -180,8 +186,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: _filter == item.$1
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                                ? FontWeight.w800
+                                : FontWeight.w600,
                             color: _filter == item.$1
                                 ? c.primaryForeground
                                 : c.foreground,
@@ -201,6 +207,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     decoration: BoxDecoration(
                       color: c.muted,
                       borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: c.accent.withValues(alpha: 0.55),
+                        width: 1.2,
+                      ),
                     ),
                     alignment: Alignment.center,
                     child: Row(
@@ -209,14 +219,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         Icon(
                           Icons.favorite_rounded,
                           size: 13,
-                          color: c.foreground,
+                          color: c.primary,
                         ),
                         const SizedBox(width: 5),
                         Text(
                           'Liked (${data.likedRows.length})',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w700,
                             color: c.foreground,
                           ),
                         ),
@@ -323,14 +333,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        c.primary.withValues(alpha: 0.92),
-                        c.muted,
-                      ],
+                      colors: [c.primary, c.accent],
                     ),
                   ),
                   child: Icon(
@@ -353,7 +360,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                   onTap: () => navCtrl.openLocalPlaylist(pl.id),
                 ),
-              // Quick action rows to Create or Import Spotify playlist
+              // Quick action row to Import Spotify playlist
               _LibraryListRow(
                 title: 'Import from Spotify',
                 subtitle: 'Paste a public link or CSV (up to 5,000 tracks)',
@@ -362,9 +369,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   height: 58,
                   decoration: BoxDecoration(
                     color: c.muted,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: c.accent.withValues(alpha: 0.6),
+                      width: 1.2,
+                    ),
                   ),
-                  child: Icon(LucideIcons.link2, size: 22, color: c.foreground),
+                  child: Icon(LucideIcons.link2, size: 22, color: c.accent),
                 ),
                 onTap: () async {
                   final id = await showSpotifyImportSheet(context, ref);
@@ -481,58 +492,70 @@ class _LibraryListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
-        child: Row(
-          children: [
-            leading,
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
-                      color: c.foreground,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      if (pinned)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 5),
-                          child: Icon(
-                            LucideIcons.pin,
-                            size: 12,
-                            color: c.primary,
-                          ),
-                        ),
-                      Expanded(
-                        child: Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: c.mutedForeground,
-                          ),
-                        ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: c.border.withValues(alpha: 0.5),
+          width: 1.0,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
+          child: Row(
+            children: [
+              leading,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        color: c.foreground,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        if (pinned)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 5),
+                            child: Icon(
+                              LucideIcons.pin,
+                              size: 12.5,
+                              color: c.accent,
+                            ),
+                          ),
+                        Expanded(
+                          child: Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: c.mutedForeground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

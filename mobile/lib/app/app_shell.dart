@@ -141,11 +141,14 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     final activeTrack = player.currentTrack;
     const headerHeight = 56.0;
-    final bottomStackHeight = activeTrack != null ? 128.0 : 62.0;
-    final topInset = topPad + headerHeight + 8;
+    final bottomStackHeight = activeTrack != null ? 132.0 : 66.0;
+    final isFullBleedDetail = nav.currentPage == AppPage.playlistDetail ||
+        nav.currentPage == AppPage.albumDetail ||
+        nav.currentPage == AppPage.artistDetail;
+    final topInset = isFullBleedDetail ? topPad : (topPad + headerHeight + 8);
     final bottomInset = bottomPad + bottomStackHeight + 16;
 
-    final washColor = c.artworkTint ?? c.muted;
+    final washColor = c.artworkTint ?? c.primary;
 
     return PopScope(
       canPop: false,
@@ -160,22 +163,24 @@ class _AppShellState extends ConsumerState<AppShell> {
         backgroundColor: c.background,
         body: Stack(
           children: [
-            // Subtle cinematic Noir top gradient wash
+            // Rich 3-Color Noir ambient top wash (Crimson + Champagne Gold into Obsidian)
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              height: 240,
+              height: 270,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                       colors: [
-                        washColor.withValues(alpha: 0.34),
+                        washColor.withValues(alpha: 0.30),
+                        c.accent.withValues(alpha: 0.10),
                         c.background.withValues(alpha: 0.0),
                       ],
+                      stops: const [0.0, 0.42, 1.0],
                     ),
                   ),
                 ),
@@ -226,110 +231,115 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
 
-            // Fixed sleek Noir MobileHeader
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: GlassContainer(
-                opacity: 0.86,
-                border: Border(
-                  bottom: BorderSide(
-                    color: c.border.withValues(alpha: 0.35),
-                    width: 0.8,
+            // Fixed solid Noir MobileHeader (hidden on full-bleed Sliver detail pages)
+            if (!isFullBleedDetail)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: GlassContainer(
+                  opacity: 0.90,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: c.border.withValues(alpha: 0.55),
+                      width: 1.0,
+                    ),
                   ),
-                ),
-                padding: EdgeInsets.only(
-                  top: topPad,
-                  left: 12,
-                  right: 12,
-                ),
-                child: SizedBox(
-                  height: headerHeight,
-                  child: nav.currentPage == AppPage.search
-                      ? _buildSearchBar(context)
-                      : Row(
-                          children: [
-                            if (nav.currentPage != AppPage.home)
-                              IconButton(
-                                onPressed: () => nav.canGoBack
-                                    ? navCtrl.back()
-                                    : navCtrl.go(AppPage.home),
-                                tooltip: 'Back',
-                                icon: Icon(
-                                  LucideIcons.chevronLeft,
-                                  color: c.foreground,
-                                ),
-                              )
-                            else
-                              GestureDetector(
-                                onTap: navCtrl.openSettings,
-                                child: Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                    color: c.primary,
-                                    shape: BoxShape.circle,
+                  padding: EdgeInsets.only(
+                    top: topPad,
+                    left: 12,
+                    right: 12,
+                  ),
+                  child: SizedBox(
+                    height: headerHeight,
+                    child: nav.currentPage == AppPage.search
+                        ? _buildSearchBar(context)
+                        : Row(
+                            children: [
+                              if (nav.currentPage != AppPage.home)
+                                IconButton(
+                                  onPressed: () => nav.canGoBack
+                                      ? navCtrl.back()
+                                      : navCtrl.go(AppPage.home),
+                                  tooltip: 'Back',
+                                  icon: Icon(
+                                    LucideIcons.chevronLeft,
+                                    color: c.foreground,
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Icon(
-                                    LucideIcons.music2,
-                                    size: 16,
-                                    color: c.primaryForeground,
+                                )
+                              else
+                                GestureDetector(
+                                  onTap: navCtrl.openSettings,
+                                  child: Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [c.primary, c.accent],
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      LucideIcons.music2,
+                                      size: 16,
+                                      color: c.primaryForeground,
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _titleFor(nav.currentPage, nav),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.6,
+                                    color: c.foreground,
                                   ),
                                 ),
                               ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _titleFor(nav.currentPage, nav),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 21,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.5,
-                                  color: c.foreground,
+                              if (nav.currentPage == AppPage.library)
+                                IconButton(
+                                  onPressed: () => _openCreateSheet(context),
+                                  tooltip: 'Create or import',
+                                  icon: Icon(
+                                    LucideIcons.plus,
+                                    size: 22,
+                                    color: c.accent,
+                                  ),
                                 ),
-                              ),
-                            ),
-                            if (nav.currentPage == AppPage.library)
-                              IconButton(
-                                onPressed: () => _openCreateSheet(context),
-                                tooltip: 'Create or import',
-                                icon: Icon(
-                                  LucideIcons.plus,
-                                  size: 22,
-                                  color: c.foreground,
+                              if (nav.currentPage == AppPage.home)
+                                IconButton(
+                                  onPressed: () {
+                                    navCtrl.go(AppPage.search);
+                                    Future.microtask(_searchFocus.requestFocus);
+                                  },
+                                  tooltip: 'Search',
+                                  icon: Icon(
+                                    LucideIcons.search,
+                                    size: 20,
+                                    color: c.foreground,
+                                  ),
                                 ),
-                              ),
-                            if (nav.currentPage == AppPage.home)
                               IconButton(
-                                onPressed: () {
-                                  navCtrl.go(AppPage.search);
-                                  Future.microtask(_searchFocus.requestFocus);
-                                },
-                                tooltip: 'Search',
+                                onPressed: navCtrl.openSettings,
+                                tooltip: 'Settings',
                                 icon: Icon(
-                                  LucideIcons.search,
+                                  LucideIcons.settings,
                                   size: 20,
                                   color: c.mutedForeground,
                                 ),
                               ),
-                            IconButton(
-                              onPressed: navCtrl.openSettings,
-                              tooltip: 'Settings',
-                              icon: Icon(
-                                LucideIcons.settings,
-                                size: 20,
-                                color: c.mutedForeground,
-                              ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
-            ),
 
             // Spotify-style gradient bottom dock: floating MiniPlayer + clean 4-tab Nav
             Positioned(
@@ -503,21 +513,31 @@ class _AppShellState extends ConsumerState<AppShell> {
     final c = context.colors;
     final searchCtrl = ref.read(searchControllerProvider.notifier);
     final query = ref.watch(searchControllerProvider.select((s) => s.query));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barBg = isDark ? const Color(0xFFFFFFFF) : c.foreground;
+    final barFg = isDark ? const Color(0xFF0D0D12) : c.background;
 
     return Center(
       child: Container(
-        height: 42,
+        height: 44,
         padding: const EdgeInsets.only(left: 14, right: 6),
         decoration: BoxDecoration(
-          color: c.primary,
-          borderRadius: BorderRadius.circular(8),
+          color: barBg,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Icon(
               LucideIcons.search,
-              size: 18,
-              color: c.primaryForeground.withValues(alpha: 0.78),
+              size: 19,
+              color: c.primary,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -527,15 +547,15 @@ class _AppShellState extends ConsumerState<AppShell> {
                 textInputAction: TextInputAction.search,
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: c.primaryForeground,
+                  fontWeight: FontWeight.w700,
+                  color: barFg,
                 ),
-                cursorColor: c.primaryForeground,
+                cursorColor: c.primary,
                 decoration: InputDecoration(
                   hintText: 'What do you want to listen to?',
                   hintStyle: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    color: c.primaryForeground.withValues(alpha: 0.62),
+                    fontWeight: FontWeight.w600,
+                    color: barFg.withValues(alpha: 0.62),
                   ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -562,7 +582,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 icon: Icon(
                   LucideIcons.x,
                   size: 17,
-                  color: c.primaryForeground,
+                  color: barFg,
                 ),
               ),
           ],
@@ -797,8 +817,18 @@ class _NavTabItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                 color: active ? c.foreground : c.mutedForeground,
+              ),
+            ),
+            const SizedBox(height: 3),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: active ? 16 : 0,
+              height: 2.5,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [c.primary, c.accent]),
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ],

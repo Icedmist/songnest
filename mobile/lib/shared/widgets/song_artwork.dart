@@ -38,16 +38,20 @@ class SongArtwork extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            c.foreground.withValues(alpha: 0.22),
-            c.foreground.withValues(alpha: 0.06),
+            Color.alphaBlend(c.primary.withValues(alpha: 0.22), c.muted),
+            c.card,
           ],
+        ),
+        border: Border.all(
+          color: c.border.withValues(alpha: 0.55),
+          width: 1.0,
         ),
       ),
       alignment: Alignment.center,
       child: Icon(
         LucideIcons.music,
-        size: iconSize ?? ((width ?? 48) * 0.4),
-        color: c.mutedForeground.withValues(alpha: 0.7),
+        size: iconSize ?? ((width ?? 48) * 0.38),
+        color: c.accent.withValues(alpha: 0.85),
       ),
     );
 

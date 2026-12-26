@@ -7,8 +7,8 @@ enum SongnestPalette {
   noir(
     storageKey: 'noir',
     label: 'Noir',
-    swatchPrimary: Color(0xFF0A0A0D),
-    swatchAccent: Color(0xFFF5F5F7),
+    swatchPrimary: Color(0xFFE11D48),
+    swatchAccent: Color(0xFFD4AF37),
   ),
   sunsetCoral(
     storageKey: 'sunset_coral',
@@ -103,35 +103,35 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
   final bool playfulMotion;
 
   static const SongnestColors noirDark = SongnestColors(
-    background: Color(0xFF050506),
-    card: Color(0xFF121215),
-    foreground: Color(0xFFF5F5F7),
-    muted: Color(0xFF1C1C21),
-    mutedForeground: Color(0xFFA1A1AA),
-    border: Color(0xFF282830),
-    primary: Color(0xFFF5F5F7),
-    primaryForeground: Color(0xFF070709),
-    accent: Color(0xFFD4D4DC),
-    destructive: Color(0xFFE5484D),
+    background: Color(0xFF09090B),
+    card: Color(0xFF1B1B21),
+    foreground: Color(0xFFFFFFFF),
+    muted: Color(0xFF282830),
+    mutedForeground: Color(0xFFB3B3BE),
+    border: Color(0xFF3A3A46),
+    primary: Color(0xFFE11D48),
+    primaryForeground: Color(0xFFFFFFFF),
+    accent: Color(0xFFD4AF37),
+    destructive: Color(0xFFFF453A),
     destructiveForeground: Color(0xFFFFFFFF),
-    glassTint: Color(0xE0050506),
-    subtleFill: Color(0x16FFFFFF),
+    glassTint: Color(0xE809090B),
+    subtleFill: Color(0x1EFFFFFF),
   );
 
   static const SongnestColors noirLight = SongnestColors(
-    background: Color(0xFFF6F6F7),
+    background: Color(0xFFF5F4F2),
     card: Color(0xFFFFFFFF),
-    foreground: Color(0xFF0A0A0D),
-    muted: Color(0xFFEAEAEF),
-    mutedForeground: Color(0xFF63636E),
-    border: Color(0xFFD2D2DA),
-    primary: Color(0xFF0A0A0D),
-    primaryForeground: Color(0xFFF5F5F7),
-    accent: Color(0xFF3F3F46),
+    foreground: Color(0xFF0D0D12),
+    muted: Color(0xFFE6E4E1),
+    mutedForeground: Color(0xFF5A5A66),
+    border: Color(0xFFC8C5BF),
+    primary: Color(0xFFBE123C),
+    primaryForeground: Color(0xFFFFFFFF),
+    accent: Color(0xFFB5891C),
     destructive: Color(0xFFD93829),
     destructiveForeground: Color(0xFFFFFFFF),
-    glassTint: Color(0xE0F6F6F7),
-    subtleFill: Color(0x120A0A0D),
+    glassTint: Color(0xE8F5F4F2),
+    subtleFill: Color(0x140D0D12),
   );
 
   static const SongnestColors light = SongnestColors(
@@ -332,8 +332,8 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
 
     if (dynamicPrimary != null) {
       if (palette == SongnestPalette.noir) {
-        // Pure Platinum Noir keeps alabaster/ink controls crisp while adding
-        // a refined desaturated cover wash for hero surfaces & mini player.
+        // 3-Color Noir keeps Crimson (#E11D48) + Champagne Gold (#D4AF37)
+        // solid and unmistakable while extracting a rich deep artwork wash.
         base = base.copyWith(
           artworkTint: _noirArtworkWash(dynamicPrimary, isDark: isDark),
         );
@@ -358,10 +358,10 @@ class SongnestColors extends ThemeExtension<SongnestColors> {
 
   static Color _noirArtworkWash(Color c, {required bool isDark}) {
     final hsl = HSLColor.fromColor(c);
-    final sat = (hsl.saturation * 0.42).clamp(0.08, 0.34);
+    final sat = (hsl.saturation * 0.72).clamp(0.28, 0.65);
     final light = isDark
-        ? hsl.lightness.clamp(0.18, 0.32)
-        : hsl.lightness.clamp(0.72, 0.86);
+        ? hsl.lightness.clamp(0.20, 0.34)
+        : hsl.lightness.clamp(0.70, 0.84);
     return hsl.withSaturation(sat).withLightness(light).toColor();
   }
 

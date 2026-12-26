@@ -58,7 +58,7 @@ enum HomeWidgetTheme {
   noir(
     id: 'noir',
     label: 'Noir',
-    subtitle: 'Obsidian monochrome with crisp platinum controls',
+    subtitle: 'Obsidian surface with crimson & champagne gold accents',
   ),
   dynamicArt(
     id: 'dynamic_art',

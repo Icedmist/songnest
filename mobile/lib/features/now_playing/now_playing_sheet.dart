@@ -243,12 +243,16 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    (c.artworkTint ?? c.muted)
-                                        .withValues(alpha: 0.52),
-                                    c.background.withValues(alpha: 0.88),
+                                    (c.artworkTint ?? c.primary)
+                                        .withValues(alpha: 0.56),
+                                    Color.lerp(
+                                      c.primary,
+                                      c.background,
+                                      0.78,
+                                    )!,
                                     c.background,
                                   ],
-                                  stops: const [0.0, 0.52, 1.0],
+                                  stops: const [0.0, 0.48, 0.92],
                                 ),
                               ),
                             ),
@@ -397,12 +401,17 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                           child: Container(
                                             decoration: BoxDecoration(
                                               borderRadius:
-                                                  BorderRadius.circular(12),
+                                                  BorderRadius.circular(14),
+                                              border: Border.all(
+                                                color: c.accent
+                                                    .withValues(alpha: 0.35),
+                                                width: 1.4,
+                                              ),
                                               boxShadow: [
                                                 BoxShadow(
                                                   color: Colors.black
-                                                      .withValues(alpha: 0.55),
-                                                  blurRadius: 32,
+                                                      .withValues(alpha: 0.65),
+                                                  blurRadius: 34,
                                                   offset: const Offset(0, 14),
                                                 ),
                                               ],
@@ -411,8 +420,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               aspectRatio: 1,
                                               child: SongArtwork(
                                                 url: track.coverUrl,
-                                                borderRadius: 12,
-                                                iconSize: 56,
+                                                borderRadius: 12.5,
+                                                iconSize: 60,
                                               ),
                                             ),
                                           ),
@@ -508,7 +517,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       label: liked ? 'Unlike' : 'Like',
                                       pressed: liked,
                                       burstOnActivateOnly: true,
-                                      particleColor: const Color(0xFFF43F5E),
+                                      particleColor: c.primary,
                                       onAction: () =>
                                           dataCtrl.toggleLike(track),
                                       icon: Icon(
@@ -516,7 +525,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                             ? Icons.favorite_rounded
                                             : LucideIcons.heart,
                                         size: full ? 21 : 24,
-                                        color: c.foreground,
+                                        color: liked ? c.primary : c.foreground,
                                       ),
                                     ),
                                     if (activeDz != null)
@@ -532,10 +541,12 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         ),
                                         icon: Icon(
                                           downloaded
-                                              ? LucideIcons.check
-                                              : LucideIcons.download,
+                                              ? LucideIcons.circleCheck
+                                              : LucideIcons.arrowDownCircle,
                                           size: full ? 21 : 24,
-                                          color: c.foreground,
+                                          color: downloaded
+                                              ? c.accent
+                                              : c.foreground,
                                         ),
                                       ),
                                   ],
@@ -626,9 +637,20 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                         color: c.foreground,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: 64,
-                                      height: 64,
+                                    Container(
+                                      width: 66,
+                                      height: 66,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: c.primary
+                                                .withValues(alpha: 0.45),
+                                            blurRadius: 20,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
+                                      ),
                                       child: FilledButton(
                                         onPressed: playerCtrl.toggle,
                                         style: FilledButton.styleFrom(
@@ -641,7 +663,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                           player.playing
                                               ? Icons.pause_rounded
                                               : Icons.play_arrow_rounded,
-                                          size: 34,
+                                          size: 36,
                                         ),
                                       ),
                                     ),
@@ -771,17 +793,24 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                       16,
                                       14,
                                       14,
-                                      14,
+                                      16,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Color.alphaBlend(
-                                        (c.artworkTint ?? c.muted)
-                                            .withValues(alpha: 0.48),
-                                        c.card,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color.alphaBlend(
+                                            c.primary.withValues(alpha: 0.28),
+                                            c.card,
+                                          ),
+                                          c.card,
+                                        ],
                                       ),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: c.border.withValues(alpha: 0.5),
+                                        color: c.primary.withValues(alpha: 0.45),
+                                        width: 1.3,
                                       ),
                                     ),
                                     child: Column(
@@ -795,8 +824,8 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                             Text(
                                               'Lyrics',
                                               style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w800,
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w900,
                                                 color: c.foreground,
                                               ),
                                             ),
@@ -804,14 +833,17 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                               onPressed:
                                                   navCtrl.openFullScreenLyrics,
                                               style: TextButton.styleFrom(
-                                                backgroundColor: c.background
-                                                    .withValues(alpha: 0.42),
-                                                foregroundColor: c.foreground,
+                                                backgroundColor: c.muted,
+                                                foregroundColor: c.accent,
+                                                side: BorderSide(
+                                                  color: c.accent
+                                                      .withValues(alpha: 0.55),
+                                                ),
                                                 shape: const StadiumBorder(),
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                   horizontal: 12,
-                                                  vertical: 4,
+                                                  vertical: 5,
                                                 ),
                                                 minimumSize: Size.zero,
                                                 tapTargetSize:
@@ -826,7 +858,7 @@ class _NowPlayingSheetState extends ConsumerState<NowPlayingSheet> {
                                                 'Expand',
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
+                                                  fontWeight: FontWeight.w800,
                                                 ),
                                               ),
                                             ),

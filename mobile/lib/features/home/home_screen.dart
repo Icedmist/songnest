@@ -146,8 +146,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                c.primary.withValues(alpha: 0.92),
-                c.muted,
+                c.primary,
+                c.accent,
               ],
             ),
           ),
@@ -164,11 +164,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         leading: Container(
           width: 56,
           height: 56,
-          color: c.muted,
-          child: Icon(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                c.accent,
+                Color.lerp(c.accent, c.background, 0.58)!,
+              ],
+            ),
+          ),
+          child: const Icon(
             LucideIcons.arrowDownCircle,
             size: 22,
-            color: c.primary,
+            color: Color(0xFF09090B),
           ),
         ),
         onTap: () => navCtrl.go(AppPage.library),
@@ -378,20 +387,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     final id = await showSpotifyImportSheet(context, ref);
                     if (id != null && id > 0) navCtrl.openLocalPlaylist(id);
                   },
-                  icon: Icon(LucideIcons.link2, size: 14, color: c.foreground),
+                  icon: Icon(LucideIcons.link2, size: 14, color: c.accent),
                   label: Text(
                     'Import',
                     style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: c.foreground,
                     ),
                   ),
                   style: TextButton.styleFrom(
                     backgroundColor: c.muted,
+                    side: BorderSide(
+                      color: c.accent.withValues(alpha: 0.65),
+                      width: 1.2,
+                    ),
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 13,
                       vertical: 6,
                     ),
                     minimumSize: Size.zero,
@@ -762,13 +775,19 @@ class _NoirFilterPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? c.primary : c.muted,
           borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected
+                ? c.primary
+                : c.border.withValues(alpha: 0.72),
+            width: 1.2,
+          ),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             color: selected ? c.primaryForeground : c.foreground,
           ),
         ),
@@ -795,9 +814,16 @@ class _SpotifyQuickTile extends StatelessWidget {
       haptic: true,
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
         child: Container(
-          color: c.card,
+          decoration: BoxDecoration(
+            color: c.muted,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: c.border.withValues(alpha: 0.65),
+              width: 1.0,
+            ),
+          ),
           child: Row(
             children: [
               leading,
@@ -810,9 +836,9 @@ class _SpotifyQuickTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.5,
                       height: 1.15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: c.foreground,
                     ),
                   ),

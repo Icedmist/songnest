@@ -95,14 +95,14 @@ class SearchScreen extends ConsumerWidget {
         );
       } else if (search.query.trim().isEmpty) {
         const browseCategories = [
-          ('Afrobeats', 'afrobeats', LucideIcons.flame, Color(0xFF23202A)),
-          ('Hip-Hop', 'hip hop', LucideIcons.mic2, Color(0xFF1F2429)),
-          ('Pop Hits', 'pop hits', LucideIcons.sparkles, Color(0xFF262129)),
-          ('R&B & Soul', 'r&b soul', LucideIcons.heart, Color(0xFF281F24)),
-          ('Electronic', 'electronic dance', LucideIcons.radio, Color(0xFF1C252A)),
-          ('Chill & Lo-Fi', 'lofi chill', LucideIcons.moon, Color(0xFF1E222B)),
-          ('Rock & Alt', 'rock indie', LucideIcons.guitar, Color(0xFF282220)),
-          ('Workout', 'workout energy', LucideIcons.zap, Color(0xFF242428)),
+          ('Afrobeats', 'afrobeats', LucideIcons.flame, Color(0xFFB91C3C), Color(0xFF6B0F24)),
+          ('Hip-Hop', 'hip hop', LucideIcons.mic2, Color(0xFFB45309), Color(0xFF632B06)),
+          ('Pop Hits', 'pop hits', LucideIcons.sparkles, Color(0xFFBE185D), Color(0xFF680D34)),
+          ('R&B & Soul', 'r&b soul', LucideIcons.heart, Color(0xFF6D28D9), Color(0xFF39147A)),
+          ('Electronic', 'electronic dance', LucideIcons.radio, Color(0xFF0F766E), Color(0xFF083F3B)),
+          ('Chill & Lo-Fi', 'lofi chill', LucideIcons.moon, Color(0xFF1D4ED8), Color(0xFF0E2975)),
+          ('Rock & Alt', 'rock indie', LucideIcons.guitar, Color(0xFF991B1B), Color(0xFF4F0E0E)),
+          ('Workout', 'workout energy', LucideIcons.zap, Color(0xFFA16207), Color(0xFF563404)),
         ];
 
         body = ListView(
@@ -115,9 +115,9 @@ class SearchScreen extends ConsumerWidget {
                   Text(
                     'Recent searches',
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4,
                       color: c.foreground,
                     ),
                   ),
@@ -127,63 +127,73 @@ class SearchScreen extends ConsumerWidget {
                       'Clear all',
                       style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: c.mutedForeground,
+                        fontWeight: FontWeight.w700,
+                        color: c.accent,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               for (final q in search.history)
-                ListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: c.muted,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      LucideIcons.clock,
-                      size: 17,
-                      color: c.mutedForeground,
+                Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: c.border.withValues(alpha: 0.5),
                     ),
                   ),
-                  title: Text(
-                    q,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: c.foreground,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.only(left: 10, right: 4),
+                    leading: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: c.muted,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        LucideIcons.clock,
+                        size: 17,
+                        color: c.accent,
+                      ),
                     ),
-                  ),
-                  trailing: IconButton(
-                    onPressed: () => searchCtrl.removeHistory(q),
-                    tooltip: 'Remove search',
-                    icon: Icon(
-                      LucideIcons.x,
-                      size: 16,
-                      color: c.mutedForeground,
+                    title: Text(
+                      q,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: c.foreground,
+                      ),
                     ),
+                    trailing: IconButton(
+                      onPressed: () => searchCtrl.removeHistory(q),
+                      tooltip: 'Remove search',
+                      icon: Icon(
+                        LucideIcons.x,
+                        size: 16,
+                        color: c.mutedForeground,
+                      ),
+                    ),
+                    onTap: () {
+                      FocusScope.of(context).unfocus();
+                      searchCtrl.runSearch(q);
+                    },
                   ),
-                  onTap: () {
-                    FocusScope.of(context).unfocus();
-                    searchCtrl.runSearch(q);
-                  },
                 ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
             ],
             Text(
               'Browse all',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+                fontSize: 19,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
                 color: c.foreground,
               ),
             ),
@@ -194,19 +204,12 @@ class SearchScreen extends ConsumerWidget {
               itemCount: browseCategories.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
+                mainAxisSpacing: 11,
+                crossAxisSpacing: 11,
                 childAspectRatio: 1.72,
               ),
               itemBuilder: (context, idx) {
                 final cat = browseCategories[idx];
-                final isDark = Theme.of(context).brightness == Brightness.dark;
-                final tileBg = isDark
-                    ? cat.$4
-                    : Color.alphaBlend(
-                        c.muted.withValues(alpha: 0.72),
-                        c.card,
-                      );
                 return BouncyTap(
                   haptic: true,
                   onTap: () {
@@ -214,35 +217,36 @@ class SearchScreen extends ConsumerWidget {
                     searchCtrl.runSearch(cat.$2);
                   },
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [
-                            tileBg,
-                            c.card,
-                          ],
+                          colors: [cat.$4, cat.$5],
                         ),
-                        border: Border.all(
-                          color: c.border.withValues(alpha: 0.55),
-                        ),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: Stack(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 12, 44, 10),
+                            padding: const EdgeInsets.fromLTRB(13, 13, 46, 10),
                             child: Text(
                               cat.$1,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w800,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
                                 letterSpacing: -0.3,
-                                color: c.foreground,
+                                color: Colors.white,
                               ),
                             ),
                           ),
@@ -252,19 +256,20 @@ class SearchScreen extends ConsumerWidget {
                             child: Transform.rotate(
                               angle: 22 * math.pi / 180,
                               child: Container(
-                                width: 58,
-                                height: 58,
+                                width: 62,
+                                height: 62,
                                 decoration: BoxDecoration(
-                                  color: c.primary.withValues(alpha: 0.14),
+                                  color: Colors.black.withValues(alpha: 0.30),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                    color: c.primary.withValues(alpha: 0.25),
+                                    color: Colors.white.withValues(alpha: 0.25),
+                                    width: 1.2,
                                   ),
                                 ),
                                 child: Icon(
                                   cat.$3,
-                                  size: 24,
-                                  color: c.primary.withValues(alpha: 0.85),
+                                  size: 26,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
